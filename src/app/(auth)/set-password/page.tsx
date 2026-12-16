@@ -34,7 +34,7 @@ export default async function SetPasswordPage({
     <Card>
       <CardContent className="p-6 sm:p-8">
         <h1 className="text-xl font-semibold text-slate-900">
-          {type === "RESET" ? "Choose a new password" : "Welcome — set your password"}
+          {type === "RESET" ? "Choose a new WasMan password" : "Welcome to WasMan — set your password"}
         </h1>
         <p className="mt-1 text-sm text-slate-500">Your password must be at least 12 characters.</p>
         <div className="mt-6">

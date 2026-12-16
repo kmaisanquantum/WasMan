@@ -8,8 +8,10 @@ export default function ForgotPasswordPage() {
   return (
     <Card>
       <CardContent className="p-6 sm:p-8">
-        <h1 className="text-xl font-semibold text-slate-900">Reset your password</h1>
-        <p className="mt-1 text-sm text-slate-500">Enter your email and we will send you a reset link.</p>
+        <h1 className="text-xl font-semibold text-slate-900">Reset your WasMan password</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Enter the email address on your WasMan account and we will send you a reset link.
+        </p>
         <div className="mt-6">
           <ForgotPasswordForm />
         </div>

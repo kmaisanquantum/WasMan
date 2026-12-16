@@ -16,8 +16,10 @@ export default async function LoginPage({ searchParams }: { searchParams: { rese
   return (
     <Card>
       <CardContent className="p-6 sm:p-8">
-        <h1 className="text-xl font-semibold text-slate-900">Sign in</h1>
-        <p className="mt-1 text-sm text-slate-500">Welcome back. Enter your credentials to continue.</p>
+        <h1 className="text-xl font-semibold text-slate-900">Sign in to WasMan</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Access your unified security and surveillance workspace for land, maritime and aerial operations.
+        </p>
         {searchParams.reset ? (
           <p className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
             Your password has been set. You can now sign in.
@@ -31,7 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: { rese
             Forgot password?
           </Link>
           <Link href="/register" className="text-brand-600 hover:underline">
-            Register your company
+            Register your organisation
           </Link>
         </div>
       </CardContent>

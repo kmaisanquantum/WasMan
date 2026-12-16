@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getPlatformSettings } from "@/lib/platform";
 import { RegisterForm } from "./register-form";
 
-export const metadata = { title: "Register your company — WasMan" };
+export const metadata = { title: "Register your organisation — WasMan" };
 
 export default async function RegisterPage() {
   const settings = await getPlatformSettings();
@@ -30,9 +30,10 @@ export default async function RegisterPage() {
   return (
     <Card>
       <CardContent className="p-6 sm:p-8">
-        <h1 className="text-xl font-semibold text-slate-900">Register your company</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Register your security organisation</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Tell us about your organisation. Applications are reviewed by our platform team before activation.
+          WasMan is built for security companies operating across land, maritime and aerial environments in
+          Papua New Guinea. Applications are reviewed by our platform team before activation.
         </p>
         <div className="mt-6">
           <RegisterForm />
