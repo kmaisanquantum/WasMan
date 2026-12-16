@@ -164,12 +164,15 @@ export default async function AdminDashboard() {
             <CardTitle>Integration overview</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {adapters.map((adapter) => (
-              <div key={adapter.key} className="flex items-center justify-between text-sm">
+            {adapters.slice(0, 8).map((adapter) => (
+              <div key={adapter.key} className="flex items-center justify-between gap-2 text-sm">
                 <span className="text-slate-700">{adapter.name}</span>
-                <Badge tone="slate">Placeholder — Coming soon</Badge>
+                <Badge tone="slate">Scoped per deployment</Badge>
               </div>
             ))}
+            {adapters.length > 8 ? (
+              <p className="text-xs text-slate-400">+{adapters.length - 8} more connectivity options</p>
+            ) : null}
             <p className="pt-1 text-xs text-slate-400">
               {integrationConfigs.length === 0
                 ? "No company has configured an integration."

@@ -1,11 +1,11 @@
-# WasMan — Phase 1 Central Management Platform
+# WasMan — Phase 1 Unified Security & Surveillance Platform
 
 Connecting Security. Intelligence. Operations.
 
 WasMan is Deeps Systems' unified security and surveillance platform for Papua New Guinea. This
 repository contains the Phase 1 central management platform — a Next.js 14 (App Router) modular
 monolith built with TypeScript, Tailwind CSS, Prisma + PostgreSQL and Auth.js — for managing
-security companies, their customers and sites.
+security companies, their customers and sites across land, maritime and aerial operations.
 
 ## What's included (Phase 1)
 
@@ -25,17 +25,22 @@ security companies, their customers and sites.
 - **Platform admin area** (`/admin`): dashboard stats, company list with approve / suspend /
   activate (confirmation dialogs, audit + notifications), subscription plan editor, users list,
   read-only filterable + paginated audit log viewer, system announcements and platform settings.
-- **Company workspace** (`/app`): dashboard, company profile edit + logo upload, user management
-  (invite, assign role, suspend, activate), customer CRUD with assigned portal users, site CRUD with
-  search + filters and a MapLibre/OpenStreetMap map, subscription view with history and limit
-  enforcement, integration directory cards, notifications, company settings and a company audit log
-  (COMPANY_ADMIN only).
+- **Company workspace** (`/app`): dashboard, brochure-aligned capability model, company profile edit
+  + logo upload, user management (invite, assign role, suspend, activate), customer CRUD with assigned
+  portal users, site CRUD with search + filters and a MapLibre/OpenStreetMap map, subscription view
+  with history and limit enforcement, integration directory cards, notifications, company settings and
+  a company audit log (COMPANY_ADMIN only).
+- **Capability model** (`/app/capabilities`): the 10 WasMan capability areas, 13 connectivity options,
+  6 industry applications, the business problems addressed, operational outcomes and the 4-step
+  delivery path from the public product brochure.
 - **Customer portal** (`/portal`): dashboard with assigned sites, shared reports and incidents,
   notifications, service info, company profile and editing your own contact details only. Customers
   only ever see records explicitly shared with their own customer account.
 - **Integration adapters** (`src/modules/integrations`): an `IntegrationAdapter` interface
-  (`testConnection`, `getStatus`) plus a registry and stubs for `frigate`, `traccar`, `drones`,
-  `guard-patrol` and `external-api`. Placeholders only — they never report as "Connected".
+  (`testConnection`, `getStatus`) plus a registry and 13 stubs covering GPS/GNSS, maritime/AIS,
+  coastal surveillance, CCTV/IP cameras, remote video, sensors/alarms/access control, drones,
+  geofencing, real-time alerting, incident management, centralised dashboard access, guard/patrol and
+  external APIs. Placeholders only — they never report as "Connected".
 - **Secure logo upload**: PNG / JPEG / WebP only, 2 MB limit, magic-byte check, random UUID
   filenames under `UPLOAD_DIR`, served through an authenticated route handler
   (`/api/files/[...path]`).
@@ -45,10 +50,13 @@ security companies, their customers and sites.
 
 ### Coming soon (labelled in the UI)
 
-External integrations (frigate, traccar, drones, guard-patrol, external-api), in-app notification
-preferences and subscription self-service upgrades. No payment gateway is included. There are no
-dead buttons — anything not implemented is labelled "Coming soon". Reports, incidents and the
-integration directory are gated by the modules included in a company's active plan.
+Device and system integrations for GPS/GNSS, maritime/AIS, coastal surveillance, CCTV/IP cameras,
+remote video, sensors/alarms/access control, drones, geofencing, real-time alerting, incident
+management and centralised dashboard access. In-app notification preferences and subscription
+self-service upgrades are also future work. No payment gateway is included. There are no dead
+buttons — anything not implemented is labelled "Scoped per deployment" or "Integration planned".
+Reports, incidents and the integration directory are gated by the modules included in a company's
+active plan.
 
 ## Tech stack
 

@@ -366,7 +366,7 @@ model PlatformSetting {
 
 model Integration {
   id          String                     @id @default(uuid())
-  key         String                     @unique // frigate, traccar, drones, guard-patrol, external-api
+  key         String                     @unique // connectivity adapter key
   name        String
   category    String
   description String

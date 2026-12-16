@@ -4,6 +4,7 @@ import { PrismaClient, PlanTier } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { PERMISSIONS, ROLE_PERMISSIONS, ROLE_NAMES, type RoleKey } from "../src/lib/permissions";
+import { CONNECTIVITY_OPTIONS } from "../src/lib/capabilities";
 
 const db = new PrismaClient();
 
@@ -26,19 +27,22 @@ async function main() {
   for (const [tier, name, m, a, u, c, s, modules] of plans)
     await db.subscriptionPlan.upsert({ where: { tier }, update: {}, create: { tier, name, monthlyPrice: m, annualPrice: a, maxUsers: u, maxCustomers: c, maxSites: s, modules, description: `${name} plan (placeholder pricing; edit in admin)` } });
 
-  const integrations = [
-    ["frigate", "Frigate CCTV", "Video surveillance", "Camera feeds, events and video intelligence. Planned for Phase 2.", "/docs/integrations#frigate"],
-    ["traccar", "Traccar GPS Tracking", "Tracking", "Vehicle and asset tracking. Planned for Phase 3.", "/docs/integrations#traccar"],
-    ["guard-patrol", "Guard & Patrol Management", "Operations", "Guard tours, check-ins and incident operations. Planned for Phase 4.", "/docs/integrations#guard-patrol"],
-    ["drones", "Drone Systems", "Aerial", "Drone telemetry and aerial surveillance. Planned for Phase 5.", "/docs/integrations#drones"],
-    ["external-api", "External APIs", "Developer", "Webhooks and public API access. Planned.", "/docs/integrations#external-api"],
-  ] as const;
-  for (const [key, name, category, description, docsUrl] of integrations)
+  for (const option of CONNECTIVITY_OPTIONS) {
+    const description = `${option.description} Scoped per deployment.`;
+    const docsUrl = `/docs/integrations#${option.key}`;
     await db.integration.upsert({
-      where: { key },
-      update: { name, category, description, docsUrl, available: false },
-      create: { key, name, category, description, docsUrl, available: false },
+      where: { key: option.key },
+      update: { name: option.name, category: option.category, description, docsUrl, available: false },
+      create: {
+        key: option.key,
+        name: option.name,
+        category: option.category,
+        description,
+        docsUrl,
+        available: false,
+      },
     });
+  }
 
   if (process.env.SEED_DEMO === "true") {
     const pw = crypto.randomBytes(12).toString("base64url");
@@ -46,7 +50,7 @@ async function main() {
     const admin = await db.role.findUniqueOrThrow({ where: { key: "COMPANY_ADMIN" } });
     const company = await db.company.upsert({
       where: { slug: "demo-guardian-security" }, update: {},
-      create: { slug: "demo-guardian-security", name: "[DEMO] Guardian Security Services", country: "South Africa", province: "Gauteng", city: "Johannesburg", contactPerson: "Demo Admin", email: "demo-admin@example.com", status: "ACTIVE", approvedAt: new Date(), isDemo: true },
+      create: { slug: "demo-guardian-security", name: "[DEMO] Guardian Security Services", country: "Papua New Guinea", province: "National Capital District", city: "Port Moresby", contactPerson: "Demo Admin", email: "demo-admin@example.com", status: "ACTIVE", approvedAt: new Date(), isDemo: true },
     });
     const user = await db.user.upsert({ where: { email: "demo-admin@example.com" }, update: {}, create: { email: "demo-admin@example.com", name: "Demo Admin", passwordHash: hash, status: "ACTIVE", isDemo: true } });
     await db.companyMembership.upsert({ where: { userId_companyId: { userId: user.id, companyId: company.id } }, update: {}, create: { userId: user.id, companyId: company.id, roleId: admin.id } });
@@ -54,8 +58,8 @@ async function main() {
     if (!(await db.subscription.count({ where: { companyId: company.id } })))
       await db.subscription.create({ data: { companyId: company.id, planId: plan.id, status: "TRIAL", renewsAt: new Date(Date.now() + 14 * 864e5) } });
     if (!(await db.customer.count({ where: { companyId: company.id } }))) {
-      const cust = await db.customer.create({ data: { companyId: company.id, name: "[DEMO] Sandton Retail Park", industry: "Retail", contactPerson: "Jane Demo", email: "jane@example.com", isDemo: true } });
-      await db.site.create({ data: { companyId: company.id, customerId: cust.id, name: "[DEMO] Main Entrance", reference: "DEMO-001", city: "Sandton", province: "Gauteng", latitude: -26.1076, longitude: 28.0567, isDemo: true } });
+      const cust = await db.customer.create({ data: { companyId: company.id, name: "[DEMO] Waigani Business Park", industry: "Retail", contactPerson: "Jane Demo", email: "jane@example.com", isDemo: true } });
+      await db.site.create({ data: { companyId: company.id, customerId: cust.id, name: "[DEMO] Main Entrance", reference: "DEMO-001", city: "Port Moresby", province: "National Capital District", latitude: -9.4438, longitude: 147.1803, isDemo: true } });
     }
     console.log(`\nDemo login: demo-admin@example.com / ${pw}\n(random; printed once; re-run on a fresh DB to regenerate)`);
   }

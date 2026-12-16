@@ -42,7 +42,7 @@ export function RegisterForm() {
         </div>
         <div>
           <Label htmlFor="country">Country *</Label>
-          <Input id="country" name="country" required defaultValue="South Africa" />
+          <Input id="country" name="country" required defaultValue="Papua New Guinea" />
           <FieldError>{err(errors, "country")}</FieldError>
         </div>
         <div>

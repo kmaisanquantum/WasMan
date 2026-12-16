@@ -19,6 +19,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
       label: "Overview",
       items: [
         { href: "/app", label: "Dashboard" },
+        { href: "/app/capabilities", label: "Capabilities" },
         { href: "/app/notifications", label: "Notifications" },
       ],
     },

@@ -4,10 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { companyNotificationWhere } from "@/lib/notifications";
 import { limitsOverview, LIMIT_LABEL, type LimitKind } from "@/lib/subscription";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
-import { StatusBadge, DemoBadge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, StatCard } from "@/components/ui/card";
+import { Badge, StatusBadge, DemoBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { listAdapters } from "@/modules/integrations";
+import { CORE_CAPABILITIES } from "@/lib/capabilities";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,33 @@ export default async function WorkspaceDashboard() {
         ) : null}
       </div>
 
+      <Card className="mt-6">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <CardTitle>Unified security coverage</CardTitle>
+            <CardDescription>Land, maritime and aerial security in one operational view.</CardDescription>
+          </div>
+          <Link href="/app/capabilities" className="text-sm font-medium text-brand-600 hover:underline">
+            Explore capabilities →
+          </Link>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {CORE_CAPABILITIES.map((capability) => (
+              <div key={capability.key} className="rounded-lg border border-slate-200 px-4 py-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-medium text-slate-900">{capability.name}</p>
+                  <Badge tone={capability.status === "foundation" ? "green" : "slate"}>
+                    {capability.statusLabel}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xs text-slate-500">{capability.description}</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         {perms.includes("subscriptions:read") ? (
           <Card className="lg:col-span-2">
@@ -141,18 +169,25 @@ export default async function WorkspaceDashboard() {
             <CardTitle>Integrations</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {adapters.map((adapter) => (
-              <div key={adapter.key} className="flex items-center justify-between text-sm">
+            {adapters.slice(0, 6).map((adapter) => (
+              <div key={adapter.key} className="flex items-center justify-between gap-2 text-sm">
                 <span className="text-slate-700">{adapter.name}</span>
                 <StatusBadge status={integrationStatus.get(adapter.key) ?? "NOT_CONFIGURED"} />
               </div>
             ))}
+            {adapters.length > 6 ? (
+              <p className="text-xs text-slate-400">+{adapters.length - 6} more connectivity options</p>
+            ) : null}
             <div className="pt-1">
               {perms.includes("integrations:read") && modules.includes("integrations") ? (
                 <Link href="/app/integrations" className="text-sm font-medium text-brand-600 hover:underline">
-                  Integration directory →
+                  View all integrations →
                 </Link>
-              ) : null}
+              ) : (
+                <Link href="/app/capabilities" className="text-sm font-medium text-brand-600 hover:underline">
+                  View capabilities →
+                </Link>
+              )}
             </div>
           </CardContent>
         </Card>

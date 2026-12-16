@@ -4,7 +4,8 @@ import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
   title: "WasMan — Connecting Security. Intelligence. Operations.",
-  description: "Unified security and surveillance platform for security service providers in Papua New Guinea.",
+  description:
+    "Unified security and surveillance platform for land, maritime and aerial operations in Papua New Guinea.",
   applicationName: "WasMan",
 };
 
