@@ -16,16 +16,17 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <header className="flex h-16 items-center px-6">
         <a href="/" className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-sm font-bold text-white">
-            SX
+            W
           </span>
-          <span className="text-base font-semibold text-slate-900">SentriX</span>
+          <span className="text-base font-semibold text-slate-900">{settings.platformName}</span>
         </a>
       </header>
       <main className="flex flex-1 items-start justify-center px-4 py-8">
         <div className="w-full max-w-2xl">{children}</div>
       </main>
       <footer className="px-6 py-6 text-center text-xs text-slate-400">
-        One Platform. Complete Security Visibility.
+        <p>Connecting Security. Intelligence. Operations.</p>
+        <p className="mt-1">Powered by Deeps Systems</p>
       </footer>
     </div>
   );

@@ -1,9 +1,11 @@
-# SentriX — Phase 1 Central Management Platform
+# WasMan — Phase 1 Central Management Platform
 
-One Platform. Complete Security Visibility.
+Connecting Security. Intelligence. Operations.
 
-A Next.js 14 (App Router) modular monolith — TypeScript, Tailwind CSS, Prisma + PostgreSQL and
-Auth.js — for managing security companies, their customers and sites.
+WasMan is Deeps Systems' unified security and surveillance platform for Papua New Guinea. This
+repository contains the Phase 1 central management platform — a Next.js 14 (App Router) modular
+monolith built with TypeScript, Tailwind CSS, Prisma + PostgreSQL and Auth.js — for managing
+security companies, their customers and sites.
 
 ## What's included (Phase 1)
 
@@ -71,8 +73,8 @@ Vitest runs against a **real Postgres**. Point `TEST_DATABASE_URL` at a throwawa
 truncated between tests); the suite applies migrations and seeds reference data once before running.
 
 ```bash
-createdb sentrix_test        # or: CREATE DATABASE sentrix_test;
-TEST_DATABASE_URL="postgresql://user:pass@127.0.0.1:5432/sentrix_test?schema=public" npm test
+createdb wasman_test        # or: CREATE DATABASE wasman_test;
+TEST_DATABASE_URL="postgresql://user:pass@127.0.0.1:5432/wasman_test?schema=public" npm test
 ```
 
 Coverage: registration, login / lockout, company approval, the invitation + password-reset flow,
@@ -95,7 +97,7 @@ FOR EACH ROW EXECUTE FUNCTION audit_immutable();
 (Company/user deletion nulls audit FKs, which is an `UPDATE`; the schema uses soft deletion for
 those.)
 
-## Deploy on Vultr + Coolify (sentrix.dspng.space)
+## Deploy on Vultr + Coolify (wasman.dspng.tech)
 
 ### 1. VPS and Coolify
 
@@ -106,7 +108,7 @@ those.)
 
 ### 2. DNS
 
-Add an **A record** `sentrix.dspng.space` → your server IP (in your DNS provider for `dspng.space`).
+Add an **A record** `wasman.dspng.tech` → your server IP (in your DNS provider for `dspng.tech`).
 Wait for it to propagate before enabling HTTPS in Coolify.
 
 ### 3. Application resource (GitHub → Coolify)
@@ -130,14 +132,14 @@ Wait for it to propagate before enabling HTTPS in Coolify.
 | `DATABASE_URL` | the internal Postgres URL from step 4 |
 | `AUTH_SECRET` | `openssl rand -base64 32` (generate your own) |
 | `AUTH_TRUST_HOST` | `true` |
-| `AUTH_URL` | `https://sentrix.dspng.space` |
-| `APP_URL` | `https://sentrix.dspng.space` |
+| `AUTH_URL` | `https://wasman.dspng.tech` |
+| `APP_URL` | `https://wasman.dspng.tech` |
 | `UPLOAD_DIR` | `/app/uploads` |
 | `SMTP_HOST` | your SMTP host (optional — see below) |
 | `SMTP_PORT` | e.g. `587` |
 | `SMTP_USER` | SMTP username |
 | `SMTP_PASS` | SMTP password |
-| `MAIL_FROM` | e.g. `SentriX <no-reply@sentrix.dspng.space>` |
+| `MAIL_FROM` | e.g. `WasMan <no-reply@wasman.dspng.tech>` |
 
 If the SMTP variables are omitted, outgoing email is logged to the container console instead of
 being sent — useful while staging.
@@ -155,7 +157,7 @@ In the resource's **Webhooks** tab, copy the **GitHub webhook URL** and add it t
 
 ### 8. Domain + HTTPS
 
-Set the app resource's **Domain** to `https://sentrix.dspng.space` and enable HTTPS — Coolify
+Set the app resource's **Domain** to `https://wasman.dspng.tech` and enable HTTPS — Coolify
 provisions a Let's Encrypt certificate automatically once DNS resolves.
 
 ### 9. Run the seed and create the first admin (once)
@@ -172,7 +174,7 @@ to run if a platform admin already exists. Run the seed **without** `SEED_DEMO` 
 
 ### 10. Smoke test
 
-`https://sentrix.dspng.space/api/health` → `{"status":"ok"}`. Then log in at `/login`, register a
+`https://wasman.dspng.tech/api/health` → `{"status":"ok"}`. Then log in at `/login`, register a
 test company, approve it from `/admin`, and confirm the site map renders.
 
 ### 11. Backup and restore
@@ -181,9 +183,9 @@ Coolify → PostgreSQL resource → **Backups** (schedule them to an S3-compatib
 
 ```bash
 # Backup
-pg_dump -Fc -U sentrix sentrix > sentrix-$(date +%F).dump
+pg_dump -Fc -U wasman wasman > wasman-$(date +%F).dump
 # Restore (destructive)
-pg_restore -c --no-owner -d sentrix sentrix-2026-01-01.dump
+pg_restore -c --no-owner -d wasman wasman-2026-01-01.dump
 # Uploads volume backup
 tar czf uploads-$(date +%F).tgz -C /app uploads
 ```

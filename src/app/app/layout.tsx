@@ -5,7 +5,7 @@ import { ROLE_NAMES, type RoleKey } from "@/lib/permissions";
 import { AppShell, type NavItem } from "@/components/shell/app-shell";
 import { logoutAction } from "@/app/(auth)/actions";
 
-export const metadata = { title: "Workspace — SentriX" };
+export const metadata = { title: "Workspace — WasMan" };
 
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const actor = await requireTenant();

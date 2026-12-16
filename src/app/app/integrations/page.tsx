@@ -55,7 +55,7 @@ export default async function IntegrationsPage() {
 
   return (
     <div>
-      <PageHeader title="Integrations" description="Connect SentriX to your existing systems." />
+      <PageHeader title="Integrations" description="Connect WasMan to your existing systems." />
 
       <div className="mb-6">
         <Alert tone="info" title="Coming soon">

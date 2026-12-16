@@ -2,7 +2,7 @@ import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://sentrix:sentrix@127.0.0.1:5432/sentrix_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://wasman:wasman@127.0.0.1:5432/wasman_test?schema=public";
 
 export default defineConfig({
   test: {

@@ -4,7 +4,7 @@ import { getActor } from "@/lib/tenant";
 import { Card, CardContent } from "@/components/ui/card";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "Sign in — SentriX" };
+export const metadata = { title: "Sign in — WasMan" };
 
 export default async function LoginPage({ searchParams }: { searchParams: { reset?: string; callbackUrl?: string } }) {
   const actor = await getActor();

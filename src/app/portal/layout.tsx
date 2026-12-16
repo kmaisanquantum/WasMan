@@ -3,7 +3,7 @@ import { getPlatformSettings } from "@/lib/platform";
 import { logoutAction } from "@/app/(auth)/actions";
 import { AppShell } from "@/components/shell/app-shell";
 
-export const metadata = { title: "Customer Portal — SentriX" };
+export const metadata = { title: "Customer Portal — WasMan" };
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const actor = await requirePortal();

@@ -42,10 +42,10 @@ export async function sendInvitationEmail(to: string, name: string, token: strin
   const link = appUrl(`/set-password?token=${encodeURIComponent(token)}&type=INVITE`);
   await sendMail({
     to,
-    subject: "You have been invited to SentriX",
+    subject: "You have been invited to WasMan",
     text: `Hello ${name},\n\nYou have been invited${
       companyName ? ` to join ${companyName} on` : " to"
-    } SentriX. Set your password using the link below (valid for 7 days):\n\n${link}\n\nIf you did not expect this, you can ignore this email.`,
+    } WasMan. Set your password using the link below (valid for 7 days):\n\n${link}\n\nIf you did not expect this, you can ignore this email.`,
   });
 }
 
@@ -53,23 +53,23 @@ export async function sendPasswordResetEmail(to: string, name: string, token: st
   const link = appUrl(`/set-password?token=${encodeURIComponent(token)}&type=RESET`);
   await sendMail({
     to,
-    subject: "Reset your SentriX password",
-    text: `Hello ${name},\n\nReset your SentriX password using the link below (valid for 1 hour):\n\n${link}\n\nIf you did not request this, you can ignore this email.`,
+    subject: "Reset your WasMan password",
+    text: `Hello ${name},\n\nReset your WasMan password using the link below (valid for 1 hour):\n\n${link}\n\nIf you did not request this, you can ignore this email.`,
   });
 }
 
 export async function sendRegistrationReceivedEmail(to: string, name: string, companyName: string) {
   await sendMail({
     to,
-    subject: "Your SentriX registration is under review",
-    text: `Hello ${name},\n\nThank you for registering ${companyName} on SentriX. Your application is now pending review by our platform team. We will be in touch once it has been approved.`,
+    subject: "Your WasMan registration is under review",
+    text: `Hello ${name},\n\nThank you for registering ${companyName} on WasMan. Your application is now pending review by our platform team. We will be in touch once it has been approved.`,
   });
 }
 
 export async function sendCompanyApprovedEmail(to: string, name: string, companyName: string) {
   await sendMail({
     to,
-    subject: `${companyName} has been approved on SentriX`,
+    subject: `${companyName} has been approved on WasMan`,
     text: `Hello ${name},\n\n${companyName} has been approved. You can now sign in to your workspace at ${appUrl("/login")}.`,
   });
 }

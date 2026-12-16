@@ -3,8 +3,9 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
-  title: "SentriX — One Platform. Complete Security Visibility.",
-  description: "Central security management platform for security service providers.",
+  title: "WasMan — Connecting Security. Intelligence. Operations.",
+  description: "Unified security and surveillance platform for security service providers in Papua New Guinea.",
+  applicationName: "WasMan",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

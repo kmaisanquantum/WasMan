@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { verifyAuthToken } from "@/lib/tokens";
 import { SetPasswordForm } from "./set-password-form";
 
-export const metadata = { title: "Set your password — SentriX" };
+export const metadata = { title: "Set your password — WasMan" };
 
 export default async function SetPasswordPage({
   searchParams,

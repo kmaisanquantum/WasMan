@@ -10,7 +10,7 @@ export default async function AdminSettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Platform settings" description="General settings for the SentriX platform." />
+      <PageHeader title="Platform settings" description="General settings for the WasMan platform." />
       <Card className="max-w-2xl">
         <CardHeader>
           <CardTitle>General</CardTitle>
