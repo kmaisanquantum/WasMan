@@ -4,7 +4,7 @@ import { PrismaClient, type PlanTier } from "@prisma/client";
 // Runs once before the whole suite: applies migrations (incl. the audit trigger) and seeds
 // roles/permissions/plans/integrations into the dedicated test database.
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://sentrix:sentrix@127.0.0.1:5432/sentrix_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://wasman:wasman@127.0.0.1:5432/wasman_test?schema=public";
 
 const PLAN_MODULES: Record<PlanTier, string[]> = {
   STARTER: ["customers", "sites"],

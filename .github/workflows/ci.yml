@@ -18,20 +18,20 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: sentrix
-          POSTGRES_PASSWORD: sentrix
-          POSTGRES_DB: sentrix_test
+          POSTGRES_USER: wasman
+          POSTGRES_PASSWORD: wasman
+          POSTGRES_DB: wasman_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U sentrix"
+          --health-cmd "pg_isready -U wasman"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://sentrix:sentrix@127.0.0.1:5432/sentrix_test?schema=public
-      TEST_DATABASE_URL: postgresql://sentrix:sentrix@127.0.0.1:5432/sentrix_test?schema=public
+      DATABASE_URL: postgresql://wasman:wasman@127.0.0.1:5432/wasman_test?schema=public
+      TEST_DATABASE_URL: postgresql://wasman:wasman@127.0.0.1:5432/wasman_test?schema=public
       AUTH_SECRET: ci-only-secret-please-change-0000000000000000
       AUTH_TRUST_HOST: "true"
       AUTH_URL: http://localhost:3000

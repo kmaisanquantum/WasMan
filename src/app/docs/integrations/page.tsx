@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
 import { Alert } from "@/components/ui/empty-state";
 
-export const metadata = { title: "Integration documentation — SentriX" };
+export const metadata = { title: "Integration documentation — WasMan" };
 
 const integrations = [
   {
@@ -10,7 +10,7 @@ const integrations = [
     name: "Frigate CCTV",
     phase: "Phase 2",
     description:
-      "Frigate will connect camera feeds, object-detection events and recorded clips to a company workspace. The adapter will authenticate against a Frigate server and expose events through SentriX.",
+      "Frigate will connect camera feeds, object-detection events and recorded clips to a company workspace. The adapter will authenticate against a Frigate server and expose events through WasMan.",
   },
   {
     id: "traccar",
@@ -24,21 +24,21 @@ const integrations = [
     name: "Guard & Patrol Management",
     phase: "Phase 4",
     description:
-      "Guard tours, check-ins and patrol incidents will be recorded against protected sites. This adapter will connect an external guard-management system or run natively inside SentriX.",
+      "Guard tours, check-ins and patrol incidents will be recorded against protected sites. This adapter will connect an external guard-management system or run natively inside WasMan.",
   },
   {
     id: "drones",
     name: "Drone Systems",
     phase: "Phase 5",
     description:
-      "Drone telemetry and aerial surveillance will stream into SentriX. The adapter will ingest telemetry from a drone operations platform and link missions to sites and incidents.",
+      "Drone telemetry and aerial surveillance will stream into WasMan. The adapter will ingest telemetry from a drone operations platform and link missions to sites and incidents.",
   },
   {
     id: "external-api",
     name: "External APIs",
     phase: "Future",
     description:
-      "Webhooks and a public API will let customers and partners integrate SentriX with their own systems. API keys and scopes will be managed per company.",
+      "Webhooks and a public API will let customers and partners integrate WasMan with their own systems. API keys and scopes will be managed per company.",
   },
 ] as const;
 
@@ -47,7 +47,7 @@ export default function IntegrationDocsPage() {
     <div className="mx-auto w-full max-w-4xl p-4 sm:p-6">
       <PageHeader
         title="Integration documentation"
-        description="How SentriX will connect to external security systems. Phase 1 ships placeholders only."
+        description="How WasMan will connect to external security systems. Phase 1 ships placeholders only."
       />
 
       <Alert tone="info" title="Phase 1 status">

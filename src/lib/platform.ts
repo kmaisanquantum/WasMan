@@ -9,8 +9,8 @@ export type PlatformSettings = {
 };
 
 export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
-  platformName: "SentriX",
-  supportEmail: "support@sentrix.local",
+  platformName: "WasMan",
+  supportEmail: "wokman@dspng.tech",
   allowRegistrations: true,
   maintenanceMode: false,
 };

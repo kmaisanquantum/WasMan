@@ -66,9 +66,9 @@ export function AppShell({
       <div className="flex h-16 items-center gap-2 border-b border-white/10 px-5">
         <Link href={brandHref} className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-sm font-bold text-white">
-            SX
+            W
           </span>
-          <span className="text-base font-semibold text-white">SentriX</span>
+          <span className="text-base font-semibold text-white">WasMan</span>
         </Link>
       </div>
       <p className="px-5 pt-3 text-[11px] uppercase tracking-wider text-slate-500">{brand}</p>

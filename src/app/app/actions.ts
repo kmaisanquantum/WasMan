@@ -195,7 +195,7 @@ export async function inviteUserAction(_prev: FormState, formData: FormData): Pr
       companyId: actor.companyId,
       userId: created.id,
       type: "user.invited",
-      title: "You have been invited to SentriX",
+      title: "You have been invited to WasMan",
       body: `Set your password to join ${actor.companyName ?? "your company"}.`,
     });
     await recordAudit({

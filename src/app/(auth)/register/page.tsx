@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getPlatformSettings } from "@/lib/platform";
 import { RegisterForm } from "./register-form";
 
-export const metadata = { title: "Register your company — SentriX" };
+export const metadata = { title: "Register your company — WasMan" };
 
 export default async function RegisterPage() {
   const settings = await getPlatformSettings();

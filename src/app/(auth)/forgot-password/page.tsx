@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { ForgotPasswordForm } from "./forgot-form";
 
-export const metadata = { title: "Reset password — SentriX" };
+export const metadata = { title: "Reset password — WasMan" };
 
 export default function ForgotPasswordPage() {
   return (

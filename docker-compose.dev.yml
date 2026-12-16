@@ -5,9 +5,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: sentrix
+      POSTGRES_USER: wasman
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-      POSTGRES_DB: sentrix
+      POSTGRES_DB: wasman
     volumes:
       - pgdata:/var/lib/postgresql/data
     # No published ports: reachable only from the app on the internal network.
