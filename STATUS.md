@@ -1,0 +1,42 @@
+# WasMan Phase 1 — Status
+
+This file is the audit record for the Phase 1 checklist. The **Initial audit** column reflects
+what the code actually did before this branch. The **Final status** column reflects the state of
+this branch after the completion work.
+
+| # | Feature | Initial audit | Final status | Evidence / notes |
+|---|---------|---------------|--------------|------------------|
+| 1 | Audit-log immutability trigger | DONE | DONE | `prisma/migrations/20261206114515_init/migration.sql` installs `audit_no_change` on `AuditLog`; `tests/audit.test.ts` proves UPDATE/DELETE fail. |
+| 2 | Public company registration with all fields + logo | PARTIAL | DONE | Registration, logo upload, PENDING company, invited COMPANY_ADMIN and platform notification already existed. The Industry field was disabled and not persisted; it is now part of `Company`, the registration/profile forms and the validation schema. |
+| 3 | Invitations and password reset | DONE | DONE | Hashed, single-use, expiring `AuthToken`s; set-password page; SMTP mailer with console fallback; `tests/invitations.test.ts`. |
+| 4 | Platform admin area | DONE | DONE | Company lifecycle with confirm dialogs, plan editor, users list, filterable/paginated audit log, announcements, platform settings. Actions are guarded by `requirePlatformAdmin`. |
+| 5 | Company workspace | DONE | DONE | Dashboard, profile/logo, users, customers + portal users, sites + MapLibre/OSM, subscription/history/limits, integrations, notifications, settings, company audit log. All reads use `scoped(actor)`. |
+| 6 | Customer portal | PARTIAL | DONE | Sites, notifications, service info and own-contact editing existed. Reports and shared incidents previously rendered live data; they now render the required **Coming soon** empty state. |
+| 7 | Integration adapter interface, registry and stubs | PARTIAL | DONE | Interface and stubs existed. The directory, dashboard and docs used the static capability list while the database had its own rows. They now all read the `Integration` table through one catalogue helper; every adapter reports `NOT_CONFIGURED` and the UI badge is the short **Planned** badge. |
+| 8 | Secure uploads | DONE | DONE | PNG/JPEG/WebP only, 2 MB cap, magic-byte check, UUID filenames under `UPLOAD_DIR`, authenticated `/api/files/[...path]`. File access is additionally restricted to the actor's company (platform admins may read any logo). |
+| 9 | Responsive UI, empty states, skeletons, toasts, form errors | DONE | DONE | Mobile sidebar, responsive grids, horizontally scrollable tables, root `loading.tsx` skeleton, `ToastProvider`, `ComingSoon`/`EmptyState`, and field-level errors. |
+
+## Rules audit
+
+| Rule | Status | Evidence |
+|------|--------|----------|
+| Protected actions/pages call `requirePermission` / `requireTenant` / `requirePlatformAdmin` / `requirePortal` | DONE | All action modules and protected layouts call the tenant helpers. Public auth actions are intentionally unauthenticated. |
+| Tenant-owned queries use `scoped(actor)` or server-resolved `companyId` | DONE | Workspace pages/actions use `scoped(actor)`; portal pages use `portalScoped(actor)`. |
+| Customer-portal users only see their own customer | DONE | `portalScoped` filters sites by `customerIds`; portal pages use it. Reports/incidents are now Coming soon. |
+| Zod validation | DONE | Registration, profile, customer, site, report, incident, invite, plan, announcement, settings and subscription inputs are validated. ID-only action payloads are validated with UUID schemas. |
+| Audit every create/update/status/login/approval | DONE | `recordAudit` is called by auth, registration, admin, workspace and portal mutations. |
+| Audit append-only | DONE | Database trigger + append-only helper; no app update/delete paths. |
+| No default passwords, no payment gateway, no secrets in repo | DONE | Demo seed generates a random password; admin creation requires `FIRST_ADMIN_*`; no gateway or committed secrets. |
+| Integrations never show Connected | DONE | All stubs return `NOT_CONFIGURED`; UI renders **Planned** / **Not configured** only. |
+| Unfinished work labelled Coming soon / no dead buttons | DONE | Portal reports/incidents and notification preferences are Coming soon. Integration placeholders are Planned. |
+| Demo records carry DEMO badge | DONE | Demo companies, customers, sites, reports, incidents and demo users are badged. |
+| Remaining SentriX text renamed | DONE | Only historical migration WHERE clauses reference the old name; no user-facing text remains. |
+
+## Test and build status
+
+- `npm test` — 11 files, 42 tests passing (baseline before completion work).
+- `npm run lint` — no warnings or errors.
+- `npm run build` — production build succeeds.
+
+The completion branch adds coverage for the new/changed paths; see the final report for the
+post-change counts.
