@@ -28,7 +28,7 @@ async function main() {
     await db.subscriptionPlan.upsert({ where: { tier }, update: {}, create: { tier, name, monthlyPrice: m, annualPrice: a, maxUsers: u, maxCustomers: c, maxSites: s, modules, description: `${name} plan (placeholder pricing; edit in admin)` } });
 
   for (const option of CONNECTIVITY_OPTIONS) {
-    const description = `${option.description} Scoped per deployment.`;
+    const description = option.description;
     const docsUrl = `/docs/integrations#${option.key}`;
     await db.integration.upsert({
       where: { key: option.key },
@@ -50,7 +50,7 @@ async function main() {
     const admin = await db.role.findUniqueOrThrow({ where: { key: "COMPANY_ADMIN" } });
     const company = await db.company.upsert({
       where: { slug: "demo-guardian-security" }, update: {},
-      create: { slug: "demo-guardian-security", name: "[DEMO] Guardian Security Services", country: "Papua New Guinea", province: "National Capital District", city: "Port Moresby", contactPerson: "Demo Admin", email: "demo-admin@example.com", status: "ACTIVE", approvedAt: new Date(), isDemo: true },
+      create: { slug: "demo-guardian-security", name: "[DEMO] Guardian Security Services", industry: "Security services", country: "Papua New Guinea", province: "National Capital District", city: "Port Moresby", contactPerson: "Demo Admin", email: "demo-admin@example.com", status: "ACTIVE", approvedAt: new Date(), isDemo: true },
     });
     const user = await db.user.upsert({ where: { email: "demo-admin@example.com" }, update: {}, create: { email: "demo-admin@example.com", name: "Demo Admin", passwordHash: hash, status: "ACTIVE", isDemo: true } });
     await db.companyMembership.upsert({ where: { userId_companyId: { userId: user.id, companyId: company.id } }, update: {}, create: { userId: user.id, companyId: company.id, roleId: admin.id } });

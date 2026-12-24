@@ -10,6 +10,7 @@ import {
   createSiteAction,
   deleteCustomerAction,
   deleteSiteAction,
+  updateCompanyProfileAction,
   updateCustomerAction,
   updateSiteAction,
 } from "@/app/app/actions";
@@ -58,6 +59,27 @@ describe("customer CRUD", () => {
         where: { companyId, action: { in: ["customer.created", "customer.updated", "customer.deleted"] } },
       }),
     ).toBe(3);
+  });
+});
+
+describe("company profile", () => {
+  it("persists the industry and audits the update", async () => {
+    const state = await updateCompanyProfileAction(
+      null,
+      toFormData({
+        name: "Acme Security Ltd",
+        registrationNumber: "REG-1",
+        industry: "Maritime security",
+        country: "Papua New Guinea",
+        contactPerson: "Owner",
+        email: "ops@acme.test",
+      }),
+    );
+    expect(state?.ok).toBe(true);
+
+    const company = await prisma.company.findUniqueOrThrow({ where: { id: companyId } });
+    expect(company.industry).toBe("Maritime security");
+    expect(await prisma.auditLog.count({ where: { companyId, action: "company.profile.updated" } })).toBe(1);
   });
 });
 

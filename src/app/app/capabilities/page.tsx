@@ -3,7 +3,6 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  CONNECTIVITY_OPTIONS,
   CORE_CAPABILITIES,
   DELIVERY_STEPS,
   INDUSTRIES,
@@ -11,10 +10,14 @@ import {
   PROBLEMS,
   WASMAN,
 } from "@/lib/capabilities";
+import { getIntegrationCatalogue } from "@/modules/integrations";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata = { title: "Platform capabilities — WasMan" };
 
-export default function CapabilitiesPage() {
+export default async function CapabilitiesPage() {
+  const catalogue = await getIntegrationCatalogue();
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -99,21 +102,27 @@ export default function CapabilitiesPage() {
             specific protocol, device or platform is confirmed during solution design.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 md:grid-cols-2">
-          {CONNECTIVITY_OPTIONS.map((option) => (
-            <div key={option.key} className="rounded-lg border border-slate-200 px-4 py-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium text-slate-900">{option.name}</p>
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                    {option.category}
-                  </p>
+        <CardContent>
+          {catalogue.length === 0 ? (
+            <EmptyState title="Integration catalogue not initialized" />
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {catalogue.map((integration) => (
+                <div key={integration.key} className="rounded-lg border border-slate-200 px-4 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">{integration.name}</p>
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                        {integration.category}
+                      </p>
+                    </div>
+                    <Badge tone="slate">Planned</Badge>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">{integration.description}</p>
                 </div>
-                <Badge tone="slate">{option.statusLabel}</Badge>
-              </div>
-              <p className="mt-2 text-xs text-slate-500">{option.description}</p>
+              ))}
             </div>
-          ))}
+          )}
         </CardContent>
       </Card>
 

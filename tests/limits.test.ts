@@ -85,4 +85,23 @@ describe("subscription limit enforcement", () => {
     expect(state?.ok).toBe(false);
     expect(state?.message).toMatch(/subscription/i);
   });
+
+  it("blocks customer and site creation when the company has no active subscription", async () => {
+    const company = await createCompany();
+    const admin = await createMember(company.id, "COMPANY_ADMIN");
+    actAs(admin.id);
+
+    const customerState = await createCustomerAction(null, toFormData({ name: "No Plan Customer" }));
+    expect(customerState?.ok).toBe(false);
+    expect(customerState?.message).toMatch(/subscription/i);
+
+    const customer = await prisma.customer.create({ data: { companyId: company.id, name: "Anchor" } });
+    const siteState = await createSiteAction(
+      null,
+      toFormData({ name: "No Plan Site", reference: "NO-PLAN-1", customerId: customer.id }),
+    );
+    expect(siteState?.ok).toBe(false);
+    expect(siteState?.message).toMatch(/subscription/i);
+    expect(await prisma.site.count({ where: { companyId: company.id } })).toBe(0);
+  });
 });

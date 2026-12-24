@@ -4,7 +4,7 @@ import { COMPANY_ROLES, ROLE_NAMES } from "@/lib/permissions";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
-import { StatusBadge, Badge } from "@/components/ui/badge";
+import { StatusBadge, Badge, DemoBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { formatDate } from "@/lib/utils";
@@ -74,9 +74,10 @@ export default async function UsersPage() {
                 {members.map((m) => (
                   <TR key={m.id}>
                     <TD>
-                      <p className="font-medium text-slate-900">
+                      <p className="flex items-center gap-2 font-medium text-slate-900">
                         {m.user.name}
-                        {m.userId === actor.userId ? <span className="ml-2 text-xs text-slate-400">(you)</span> : null}
+                        {m.user.isDemo ? <DemoBadge /> : null}
+                        {m.userId === actor.userId ? <span className="text-xs text-slate-400">(you)</span> : null}
                       </p>
                       <p className="text-xs text-slate-400">{m.user.email}</p>
                     </TD>

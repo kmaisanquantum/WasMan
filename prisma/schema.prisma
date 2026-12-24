@@ -135,6 +135,7 @@ model Company {
   slug               String                     @unique
   name               String
   registrationNumber String?
+  industry           String?
   country            String
   province           String?
   city               String?

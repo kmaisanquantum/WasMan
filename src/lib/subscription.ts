@@ -78,11 +78,7 @@ export async function usage(companyId: string) {
 export async function enforceLimit(companyId: string, kind: LimitKind): Promise<void> {
   const subscription = await getActiveSubscription(companyId);
   const plan = subscription?.plan;
-  if (!plan) {
-    // No active plan at all: block only high-value creation to be safe.
-    if (kind === "users") throw new LimitError("Your company has no active subscription plan.");
-    return;
-  }
+  if (!plan) throw new LimitError("Your company has no active subscription plan.");
   const current = await usage(companyId);
   const max = kind === "users" ? plan.maxUsers : kind === "customers" ? plan.maxCustomers : plan.maxSites;
   if (current[kind] >= max) {

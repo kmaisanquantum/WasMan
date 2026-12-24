@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { formatDateTime } from "@/lib/utils";
-import { listAdapters } from "@/modules/integrations";
+import { getIntegrationCatalogue } from "@/modules/integrations";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ export default async function AdminDashboard() {
     plans,
     recentAudit,
     integrationConfigs,
+    integrationCatalogue,
   ] = await Promise.all([
     prisma.company.groupBy({ by: ["status"], _count: { _all: true }, where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null } }),
@@ -31,12 +32,13 @@ export default async function AdminDashboard() {
       include: { company: { select: { name: true } } },
     }),
     prisma.integrationConfiguration.groupBy({ by: ["status"], _count: { _all: true } }),
+    getIntegrationCatalogue(),
   ]);
 
   const statusCount = (s: string) => companiesByStatus.find((c) => c.status === s)?._count._all ?? 0;
   const totalCompanies = companiesByStatus.reduce((n, c) => n + c._count._all, 0);
   const subStatusCount = (s: string) => subsByStatus.find((c) => c.status === s)?._count._all ?? 0;
-  const adapters = listAdapters();
+  const integrationConfigCount = integrationConfigs.reduce((n, c) => n + c._count._all, 0);
 
   return (
     <div>
@@ -125,17 +127,12 @@ export default async function AdminDashboard() {
             <CardTitle>Integration status</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {integrationConfigs.length === 0 ? (
-              <p className="text-sm text-slate-500">No company has configured an integration.</p>
-            ) : (
-              integrationConfigs.map((row) => (
-                <div key={row.status} className="flex items-center justify-between text-sm">
-                  <span className="text-slate-700">{row.status.replace(/_/g, " ")}</span>
-                  <span className="text-slate-500">{row._count._all}</span>
-                </div>
-              ))
-            )}
-            <p className="pt-1 text-xs text-slate-400">Phase 1 ships adapters as placeholders only.</p>
+            <p className="text-sm text-slate-700">
+              {integrationConfigCount === 0
+                ? "No company has a configuration record."
+                : `${integrationConfigCount} configuration record${integrationConfigCount === 1 ? "" : "s"}.`}
+            </p>
+            <p className="text-sm text-slate-500">All adapters are placeholders in Phase 1. No integration can be connected.</p>
           </CardContent>
         </Card>
       </div>
@@ -164,19 +161,19 @@ export default async function AdminDashboard() {
             <CardTitle>Integration overview</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {adapters.slice(0, 8).map((adapter) => (
-              <div key={adapter.key} className="flex items-center justify-between gap-2 text-sm">
-                <span className="text-slate-700">{adapter.name}</span>
-                <Badge tone="slate">Scoped per deployment</Badge>
+            {integrationCatalogue.slice(0, 8).map((integration) => (
+              <div key={integration.key} className="flex items-center justify-between gap-2 text-sm">
+                <span className="text-slate-700">{integration.name}</span>
+                <Badge tone="slate">Planned</Badge>
               </div>
             ))}
-            {adapters.length > 8 ? (
-              <p className="text-xs text-slate-400">+{adapters.length - 8} more connectivity options</p>
+            {integrationCatalogue.length > 8 ? (
+              <p className="text-xs text-slate-400">+{integrationCatalogue.length - 8} more connectivity options</p>
             ) : null}
             <p className="pt-1 text-xs text-slate-400">
-              {integrationConfigs.length === 0
-                ? "No company has configured an integration."
-                : `${integrationConfigs.reduce((n, c) => n + c._count._all, 0)} configuration records (none connected in Phase 1).`}
+              {integrationConfigCount === 0
+                ? "No company has a configuration record."
+                : `${integrationConfigCount} configuration record${integrationConfigCount === 1 ? "" : "s"} (none connected in Phase 1).`}
             </p>
           </CardContent>
         </Card>

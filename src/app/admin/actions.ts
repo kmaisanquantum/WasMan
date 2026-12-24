@@ -17,6 +17,12 @@ function zodState(error: z.ZodError): FormState {
   return { ok: false, message: "Please fix the highlighted fields.", errors: flat.fieldErrors as Record<string, string[]> };
 }
 
+function parseId(value: string, label: string): string {
+  const parsed = z.string().uuid(`${label} is invalid.`).safeParse(value);
+  if (!parsed.success) throw new Error(`${label} is invalid.`);
+  return parsed.data;
+}
+
 async function notifyCompanyAdmins(companyId: string, title: string, body: string) {
   const admins = await prisma.companyMembership.findMany({
     where: { companyId, role: { key: "COMPANY_ADMIN" } },
@@ -28,7 +34,8 @@ async function notifyCompanyAdmins(companyId: string, title: string, body: strin
 export async function approveCompanyAction(fields: { companyId: string }): Promise<ActionResult> {
   return runAction(async () => {
     const { userId } = await requirePlatformAdmin();
-    const company = await prisma.company.findUnique({ where: { id: fields.companyId } });
+    const companyId = parseId(fields.companyId, "Company");
+    const company = await prisma.company.findUnique({ where: { id: companyId } });
     if (!company || company.deletedAt) throw new Error("Company not found.");
     const wasPending = company.status === "PENDING";
 
@@ -73,7 +80,8 @@ export async function approveCompanyAction(fields: { companyId: string }): Promi
 export async function suspendCompanyAction(fields: { companyId: string }): Promise<ActionResult> {
   return runAction(async () => {
     const { userId } = await requirePlatformAdmin();
-    const company = await prisma.company.findUnique({ where: { id: fields.companyId } });
+    const companyId = parseId(fields.companyId, "Company");
+    const company = await prisma.company.findUnique({ where: { id: companyId } });
     if (!company) throw new Error("Company not found.");
     await prisma.company.update({ where: { id: company.id }, data: { status: "SUSPENDED" } });
     await recordAudit({ userId, companyId: company.id, action: "company.suspended", entityType: "Company", entityId: company.id });
@@ -87,7 +95,8 @@ export async function suspendCompanyAction(fields: { companyId: string }): Promi
 export async function activateCompanyAction(fields: { companyId: string }): Promise<ActionResult> {
   return runAction(async () => {
     const { userId } = await requirePlatformAdmin();
-    const company = await prisma.company.findUnique({ where: { id: fields.companyId } });
+    const companyId = parseId(fields.companyId, "Company");
+    const company = await prisma.company.findUnique({ where: { id: companyId } });
     if (!company) throw new Error("Company not found.");
     await prisma.company.update({ where: { id: company.id }, data: { status: "ACTIVE" } });
     await recordAudit({ userId, companyId: company.id, action: "company.activated", entityType: "Company", entityId: company.id });
@@ -206,8 +215,9 @@ export async function changeSubscriptionAction(fields: {
 export async function markPlatformNotificationRead(fields: { notificationId: string }): Promise<ActionResult> {
   return runAction(async () => {
     const { userId } = await requirePlatformAdmin();
+    const notificationId = parseId(fields.notificationId, "Notification");
     const notification = await prisma.notification.findFirst({
-      where: { id: fields.notificationId, ...platformNotificationWhere(userId) },
+      where: { id: notificationId, ...platformNotificationWhere(userId) },
     });
     if (!notification) throw new Error("Notification not found.");
     if (!notification.readAt) {

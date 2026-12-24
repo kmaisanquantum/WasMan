@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input, Label, FormRow } from "@/components/ui/field";
+import { DemoBadge } from "@/components/ui/badge";
 import { ProfileForm } from "./profile-form";
 
 export const metadata = { title: "My details — Customer Portal" };
@@ -17,7 +18,11 @@ export default async function PortalProfilePage() {
 
   return (
     <>
-      <PageHeader title="My details" description="Manage your own contact details." />
+      <PageHeader
+        title="My details"
+        description="Manage your own contact details."
+        actions={actor.isDemo ? <DemoBadge /> : null}
+      />
 
       <div className="max-w-xl">
         <Card>

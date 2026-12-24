@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getActor } from "@/lib/tenant";
+import { canReadUpload } from "@/lib/upload-access";
 import { mimeFromPath, uploadDir } from "@/lib/upload";
 
 // Authenticated file serving. Files are never public; only signed-in users can read them.
@@ -9,8 +10,13 @@ export async function GET(_request: NextRequest, { params }: { params: { path: s
   const actor = await getActor();
   if (!actor) return new NextResponse("Unauthorized", { status: 401 });
 
+  const relativePath = params.path.join("/");
+  if (!(await canReadUpload(actor, relativePath))) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+
   const root = path.resolve(uploadDir());
-  const abs = path.resolve(root, params.path.join("/"));
+  const abs = path.resolve(root, relativePath);
   if (!abs.startsWith(root + path.sep)) {
     return new NextResponse("Not found", { status: 404 });
   }

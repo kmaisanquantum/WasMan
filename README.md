@@ -54,7 +54,7 @@ Device and system integrations for GPS/GNSS, maritime/AIS, coastal surveillance,
 remote video, sensors/alarms/access control, drones, geofencing, real-time alerting, incident
 management and centralised dashboard access. In-app notification preferences and subscription
 self-service upgrades are also future work. No payment gateway is included. There are no dead
-buttons — anything not implemented is labelled "Scoped per deployment" or "Integration planned".
+buttons — anything not implemented is labelled "Planned".
 Reports, incidents and the integration directory are gated by the modules included in a company's
 active plan.
 

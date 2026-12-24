@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
 import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { Badge, DemoBadge, StatusBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination, paginate } from "@/components/ui/pagination";
 import { formatDateTime } from "@/lib/utils";
@@ -70,7 +70,10 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: {
                     return (
                       <TR key={user.id}>
                         <TD>
-                          <p className="font-medium text-slate-900">{user.name}</p>
+                          <p className="flex items-center gap-2 font-medium text-slate-900">
+                            {user.name}
+                            {user.isDemo ? <DemoBadge /> : null}
+                          </p>
                           <p className="text-xs text-slate-400">{user.email}</p>
                         </TD>
                         <TD>

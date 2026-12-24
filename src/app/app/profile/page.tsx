@@ -66,6 +66,7 @@ export default async function CompanyProfilePage() {
                 defaults={{
                   name: company.name,
                   registrationNumber: company.registrationNumber ?? "",
+                  industry: company.industry ?? "",
                   country: company.country,
                   province: company.province ?? "",
                   city: company.city ?? "",

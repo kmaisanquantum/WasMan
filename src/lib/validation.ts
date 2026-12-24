@@ -49,6 +49,7 @@ export const forgotPasswordSchema = z.object({ email: emailSchema });
 export const registrationSchema = z.object({
   companyName: z.string().trim().min(2, "Company name is required.").max(160),
   registrationNumber: optionalText(80),
+  industry: optionalText(80),
   country: z.string().trim().min(2, "Country is required.").max(80),
   province: optionalText(80),
   city: optionalText(80),
@@ -75,6 +76,7 @@ export const registrationSchema = z.object({
 export const companyProfileSchema = z.object({
   name: z.string().trim().min(2, "Company name is required.").max(160),
   registrationNumber: optionalText(80),
+  industry: optionalText(80),
   country: z.string().trim().min(2, "Country is required.").max(80),
   province: optionalText(80),
   city: optionalText(80),

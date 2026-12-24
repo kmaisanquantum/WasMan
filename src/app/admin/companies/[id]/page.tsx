@@ -64,6 +64,7 @@ export default async function CompanyDetailPage({ params }: { params: { id: stri
               <Detail label="Phone" value={company.phone} />
               <Detail label="Website" value={company.website} />
               <Detail label="Registration no." value={company.registrationNumber} />
+              <Detail label="Industry" value={company.industry} />
               <Detail label="Province / City" value={[company.province, company.city].filter(Boolean).join(", ")} />
               <Detail label="Address" value={company.address} />
               <Detail label="Approved" value={company.approvedAt ? formatDateTime(company.approvedAt) : "—"} />

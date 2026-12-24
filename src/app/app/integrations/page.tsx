@@ -2,13 +2,11 @@ import { requireTenant } from "@/lib/tenant";
 import { prisma } from "@/lib/prisma";
 import { hasModule } from "@/lib/subscription";
 import Link from "next/link";
-import { getAdapter } from "@/modules/integrations";
+import { getIntegrationCatalogue } from "@/modules/integrations";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Alert, EmptyState } from "@/components/ui/empty-state";
-import { CONNECTIVITY_OPTIONS } from "@/lib/capabilities";
-import { formatDateTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -49,14 +47,13 @@ export default async function IntegrationsPage() {
   }
 
   const [catalogue, configs] = await Promise.all([
-    prisma.integration.findMany(),
+    getIntegrationCatalogue(),
     prisma.integrationConfiguration.findMany({
       where: { companyId: actor.companyId! },
-      include: { integration: { select: { key: true } } },
+      select: { integrationId: true },
     }),
   ]);
-  const integrationByKey = new Map(catalogue.map((integration) => [integration.key, integration]));
-  const configByKey = new Map(configs.map((config) => [config.integration.key, config]));
+  const configuredIds = new Set(configs.map((config) => config.integrationId));
 
   return (
     <div>
@@ -78,48 +75,41 @@ export default async function IntegrationsPage() {
         </Alert>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {CONNECTIVITY_OPTIONS.map((option) => {
-          const integration = integrationByKey.get(option.key);
-          const config = configByKey.get(option.key);
-          const adapter = getAdapter(option.key);
-          const name = integration?.name ?? option.name;
-          const description = integration?.description ?? `${option.description} Scoped per deployment.`;
-          const category = integration?.category ?? option.category;
-          const docsHref = integration?.docsUrl ?? `/docs/integrations#${option.key}`;
-
-          return (
-            <Card key={option.key}>
+      {catalogue.length === 0 ? (
+        <Card>
+          <EmptyState
+            title="Integration catalogue not initialized"
+            description="The platform administrator needs to seed the integration catalogue before it can be displayed."
+          />
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {catalogue.map((integration) => (
+            <Card key={integration.key}>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">
-                  <CardTitle>{name}</CardTitle>
-                  <div className="flex flex-col items-end gap-1">
-                    <Badge tone="slate" className="whitespace-nowrap">Scoped per deployment</Badge>
-                    <StatusBadge status={config?.status ?? "NOT_CONFIGURED"} />
-                  </div>
+                  <CardTitle>{integration.name}</CardTitle>
+                  <Badge tone="slate" className="whitespace-nowrap">Planned</Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                <p className="text-sm text-slate-600">{description}</p>
+                <p className="text-sm text-slate-600">{integration.description}</p>
                 <div className="flex items-center justify-between text-xs text-slate-400">
-                  <span className="uppercase tracking-wide">{category}</span>
-                  <Link href={docsHref} className="text-brand-600 hover:underline">
+                  <span className="uppercase tracking-wide">{integration.category}</span>
+                  <Link href={integration.docsUrl ?? `/docs/integrations#${integration.key}`} className="text-brand-600 hover:underline">
                     Documentation
                   </Link>
                 </div>
                 <div className="space-y-1 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                  <p>Configuration: {config ? config.status.replace(/_/g, " ") : "Not configured"}</p>
-                  <p>Last connection check: {config?.lastCheckedAt ? formatDateTime(config.lastCheckedAt) : "Never"}</p>
-                  <p>
-                    Adapter:{" "}
-                    {adapter ? (adapter.implemented ? "available" : "registered placeholder") : "not registered"}
-                  </p>
+                  <p>Configuration: {configuredIds.has(integration.id) ? "record present" : "Not configured"}</p>
+                  <p>Connection: Not available in Phase 1</p>
+                  <p>Adapter: registered placeholder</p>
                 </div>
               </CardContent>
             </Card>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -22,7 +22,9 @@ export function LoginForm() {
 
     const result = await signIn("credentials", { email, password, redirect: false });
     if (!result || result.error) {
-      setError("Invalid email or password, or your account is temporarily locked.");
+      setError(
+        "Sign-in failed. Check your email and password. After 5 failed attempts the account locks for 15 minutes. If you still cannot sign in, use “Forgot password?” or contact your WasMan administrator.",
+      );
       return;
     }
     router.push(params.get("callbackUrl") ?? "/");

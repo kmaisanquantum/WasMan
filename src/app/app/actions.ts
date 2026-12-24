@@ -51,6 +51,12 @@ function zodState(error: z.ZodError): FormState {
   return { ok: false, message: "Please fix the highlighted fields.", errors: flat.fieldErrors as Record<string, string[]> };
 }
 
+function parseId(value: string, label: string): string {
+  const parsed = z.string().uuid(`${label} is invalid.`).safeParse(value);
+  if (!parsed.success) throw new ValidationError(`${label} is invalid.`);
+  return parsed.data;
+}
+
 // Tenant + permission guard used by every workspace mutation.
 async function requireCompanyPermission(permission: PermissionKey): Promise<Actor> {
   const actor = await requireTenant();
@@ -106,6 +112,7 @@ export async function updateCompanyProfileAction(_prev: FormState, formData: For
       slug,
       name: data.name,
       registrationNumber: data.registrationNumber,
+      industry: data.industry,
       country: data.country,
       province: data.province,
       city: data.city,
@@ -217,7 +224,8 @@ export async function updateUserRoleAction(fields: { userId: string; roleKey: st
   return runAction(async () => {
     const actor = await requireCompanyPermission("users:write");
     const scope = scoped(actor);
-    const membership = await scope.member(fields.userId);
+    const userId = parseId(fields.userId, "User");
+    const membership = await scope.member(userId);
     if (!isCompanyRole(fields.roleKey)) throw new ValidationError("Choose a valid company role.");
     const role = await prisma.role.findUniqueOrThrow({ where: { key: fields.roleKey } });
     await prisma.companyMembership.update({ where: { id: membership.id }, data: { roleId: role.id } });
@@ -226,7 +234,7 @@ export async function updateUserRoleAction(fields: { userId: string; roleKey: st
       companyId: scope.companyId,
       action: "user.role.changed",
       entityType: "User",
-      entityId: fields.userId,
+      entityId: userId,
       metadata: { roleKey: fields.roleKey },
     });
     revalidatePath("/app/users");
@@ -236,22 +244,23 @@ export async function updateUserRoleAction(fields: { userId: string; roleKey: st
 export async function suspendUserAction(fields: { userId: string }): Promise<ActionResult> {
   return runAction(async () => {
     const actor = await requireCompanyPermission("users:write");
-    if (fields.userId === actor.userId) throw new ValidationError("You cannot suspend your own account.");
+    const userId = parseId(fields.userId, "User");
+    if (userId === actor.userId) throw new ValidationError("You cannot suspend your own account.");
     const scope = scoped(actor);
-    const membership = await scope.member(fields.userId);
+    const membership = await scope.member(userId);
     if (membership.role.key === "COMPANY_ADMIN") {
       const admins = await prisma.companyMembership.count({
         where: { companyId: scope.companyId, role: { key: "COMPANY_ADMIN" }, user: { status: "ACTIVE" } },
       });
       if (admins <= 1) throw new ValidationError("At least one active company administrator is required.");
     }
-    await prisma.user.update({ where: { id: fields.userId }, data: { status: "SUSPENDED" } });
+    await prisma.user.update({ where: { id: userId }, data: { status: "SUSPENDED" } });
     await recordAudit({
       userId: actor.userId,
       companyId: scope.companyId,
       action: "user.suspended",
       entityType: "User",
-      entityId: fields.userId,
+      entityId: userId,
     });
     revalidatePath("/app/users");
   }, "User suspended.");
@@ -261,14 +270,15 @@ export async function activateUserAction(fields: { userId: string }): Promise<Ac
   return runAction(async () => {
     const actor = await requireCompanyPermission("users:write");
     const scope = scoped(actor);
-    await scope.member(fields.userId);
-    await prisma.user.update({ where: { id: fields.userId }, data: { status: "ACTIVE" } });
+    const userId = parseId(fields.userId, "User");
+    await scope.member(userId);
+    await prisma.user.update({ where: { id: userId }, data: { status: "ACTIVE" } });
     await recordAudit({
       userId: actor.userId,
       companyId: scope.companyId,
       action: "user.activated",
       entityType: "User",
-      entityId: fields.userId,
+      entityId: userId,
     });
     revalidatePath("/app/users");
   }, "User activated.");
@@ -278,16 +288,17 @@ export async function resendInviteAction(fields: { userId: string }): Promise<Ac
   return runAction(async () => {
     const actor = await requireCompanyPermission("users:write");
     const scope = scoped(actor);
-    const membership = await scope.member(fields.userId);
+    const userId = parseId(fields.userId, "User");
+    const membership = await scope.member(userId);
     if (membership.user.status !== "INVITED") throw new ValidationError("This user has already accepted their invitation.");
-    const token = await createInviteToken(fields.userId);
+    const token = await createInviteToken(userId);
     await sendInvitationEmail(membership.user.email, membership.user.name, token, actor.companyName ?? undefined);
     await recordAudit({
       userId: actor.userId,
       companyId: scope.companyId,
       action: "user.invite.resent",
       entityType: "User",
-      entityId: fields.userId,
+      entityId: userId,
     });
   }, "Invitation re-sent.");
 }
@@ -386,18 +397,19 @@ export async function deleteCustomerAction(fields: { customerId: string }): Prom
   return runAction(async () => {
     const actor = await requireCompanyPermission("customers:write");
     const scope = scoped(actor);
-    await scope.customer(fields.customerId);
+    const customerId = parseId(fields.customerId, "Customer");
+    await scope.customer(customerId);
     const now = new Date();
     await prisma.$transaction([
-      prisma.site.updateMany({ where: { customerId: fields.customerId, companyId: scope.companyId }, data: { deletedAt: now } }),
-      prisma.customer.update({ where: { id: fields.customerId }, data: { deletedAt: now } }),
+      prisma.site.updateMany({ where: { customerId, companyId: scope.companyId }, data: { deletedAt: now } }),
+      prisma.customer.update({ where: { id: customerId }, data: { deletedAt: now } }),
     ]);
     await recordAudit({
       userId: actor.userId,
       companyId: scope.companyId,
       action: "customer.deleted",
       entityType: "Customer",
-      entityId: fields.customerId,
+      entityId: customerId,
     });
     revalidatePath("/app/customers");
     revalidatePath("/app");
@@ -566,14 +578,15 @@ export async function deleteSiteAction(fields: { siteId: string }): Promise<Acti
   return runAction(async () => {
     const actor = await requireCompanyPermission("sites:write");
     const scope = scoped(actor);
-    await scope.site(fields.siteId);
-    await prisma.site.update({ where: { id: fields.siteId }, data: { deletedAt: new Date() } });
+    const siteId = parseId(fields.siteId, "Site");
+    await scope.site(siteId);
+    await prisma.site.update({ where: { id: siteId }, data: { deletedAt: new Date() } });
     await recordAudit({
       userId: actor.userId,
       companyId: scope.companyId,
       action: "site.deleted",
       entityType: "Site",
-      entityId: fields.siteId,
+      entityId: siteId,
     });
     revalidatePath("/app/sites");
     revalidatePath("/app");
@@ -682,9 +695,10 @@ export async function deleteReportAction(fields: { id: string }): Promise<Action
   return runAction(async () => {
     const actor = await requireCompanyPermission("reports:write");
     const scope = scoped(actor);
+    const reportId = parseId(fields.id, "Report");
     await requireModule(scope.companyId, "reports");
     const report = await prisma.report.findFirst({
-      where: { id: fields.id, companyId: scope.companyId, deletedAt: null },
+      where: { id: reportId, companyId: scope.companyId, deletedAt: null },
     });
     if (!report) throw new ForbiddenError("Report not found.");
     await prisma.report.update({ where: { id: report.id }, data: { deletedAt: new Date() } });
@@ -780,11 +794,12 @@ export async function updateIncidentStatusAction(fields: { id: string; status: s
   return runAction(async () => {
     const actor = await requireCompanyPermission("incidents:write");
     const scope = scoped(actor);
+    const incidentId = parseId(fields.id, "Incident");
     const status = z.enum(["OPEN", "INVESTIGATING", "RESOLVED", "CLOSED"]).safeParse(fields.status);
     if (!status.success) throw new ValidationError("Choose a valid incident status.");
     await requireModule(scope.companyId, "incidents");
     const incident = await prisma.incident.findFirst({
-      where: { id: fields.id, companyId: scope.companyId, deletedAt: null },
+      where: { id: incidentId, companyId: scope.companyId, deletedAt: null },
     });
     if (!incident) throw new ForbiddenError("Incident not found.");
     await prisma.incident.update({ where: { id: incident.id }, data: { status: status.data } });
@@ -804,9 +819,10 @@ export async function deleteIncidentAction(fields: { id: string }): Promise<Acti
   return runAction(async () => {
     const actor = await requireCompanyPermission("incidents:write");
     const scope = scoped(actor);
+    const incidentId = parseId(fields.id, "Incident");
     await requireModule(scope.companyId, "incidents");
     const incident = await prisma.incident.findFirst({
-      where: { id: fields.id, companyId: scope.companyId, deletedAt: null },
+      where: { id: incidentId, companyId: scope.companyId, deletedAt: null },
     });
     if (!incident) throw new ForbiddenError("Incident not found.");
     await prisma.incident.update({ where: { id: incident.id }, data: { deletedAt: new Date() } });
@@ -827,7 +843,8 @@ export async function markCompanyNotificationRead(fields: { notificationId: stri
   return runAction(async () => {
     const actor = await requireTenant();
     const scope = scoped(actor);
-    const notification = await scope.notification(fields.notificationId);
+    const notificationId = parseId(fields.notificationId, "Notification");
+    const notification = await scope.notification(notificationId);
     if (!notification.readAt) {
       await prisma.notification.update({ where: { id: notification.id }, data: { readAt: new Date() } });
     }

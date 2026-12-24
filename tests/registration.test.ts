@@ -14,6 +14,7 @@ function toFormData(fields: Record<string, string>): FormData {
 function validRegistration(overrides: Record<string, string> = {}): FormData {
   return toFormData({
     companyName: "Zenith Security",
+    industry: "Security services",
     country: "South Africa",
     province: "Gauteng",
     city: "Johannesburg",
@@ -41,6 +42,7 @@ describe("public company registration", () => {
     const company = await prisma.company.findFirstOrThrow({ where: { name: "Zenith Security" } });
     expect(company.status).toBe("PENDING");
     expect(company.approvedAt).toBeNull();
+    expect(company.industry).toBe("Security services");
 
     const user = await prisma.user.findUniqueOrThrow({ where: { email: "ann@zenith.test" } });
     expect(user.status).toBe("INVITED");

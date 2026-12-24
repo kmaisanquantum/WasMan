@@ -34,9 +34,9 @@ this branch after the completion work.
 
 ## Test and build status
 
-- `npm test` — 11 files, 42 tests passing (baseline before completion work).
+- `npm test` — 12 files, 46 tests passing after the completion work.
 - `npm run lint` — no warnings or errors.
 - `npm run build` — production build succeeds.
 
-The completion branch adds coverage for the new/changed paths; see the final report for the
-post-change counts.
+The completion branch adds coverage for the industry field, no-plan limits, upload tenant
+isolation and the integration catalogue.

@@ -5,9 +5,9 @@ import { companyNotificationWhere } from "@/lib/notifications";
 import { limitsOverview, LIMIT_LABEL, type LimitKind } from "@/lib/subscription";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, StatCard } from "@/components/ui/card";
-import { Badge, StatusBadge, DemoBadge } from "@/components/ui/badge";
+import { Badge, DemoBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { listAdapters } from "@/modules/integrations";
+import { getIntegrationCatalogue } from "@/modules/integrations";
 import { CORE_CAPABILITIES } from "@/lib/capabilities";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ export default async function WorkspaceDashboard() {
     audit,
     limits,
     company,
-    integrationConfigs,
+    integrationCatalogue,
   ] = await Promise.all([
     prisma.companyMembership.count({ where: { companyId, user: { deletedAt: null } } }),
     prisma.customer.count({ where: { companyId, deletedAt: null } }),
@@ -47,16 +47,9 @@ export default async function WorkspaceDashboard() {
       : Promise.resolve([]),
     limitsOverview(companyId),
     prisma.company.findUnique({ where: { id: companyId } }),
-    prisma.integrationConfiguration.findMany({
-      where: { companyId },
-      include: { integration: { select: { key: true } } },
-    }),
+    getIntegrationCatalogue(),
   ]);
 
-  const adapters = listAdapters();
-  const integrationStatus = new Map(
-    integrationConfigs.map((config) => [config.integration.key, config.status]),
-  );
   const isDemo = actor.isDemo;
   const modules = limits.subscription?.plan.modules ?? [];
   const perms = actor.permissions;
@@ -169,14 +162,14 @@ export default async function WorkspaceDashboard() {
             <CardTitle>Integrations</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {adapters.slice(0, 6).map((adapter) => (
-              <div key={adapter.key} className="flex items-center justify-between gap-2 text-sm">
-                <span className="text-slate-700">{adapter.name}</span>
-                <StatusBadge status={integrationStatus.get(adapter.key) ?? "NOT_CONFIGURED"} />
+            {integrationCatalogue.slice(0, 6).map((integration) => (
+              <div key={integration.key} className="flex items-center justify-between gap-2 text-sm">
+                <span className="text-slate-700">{integration.name}</span>
+                <Badge tone="slate">Planned</Badge>
               </div>
             ))}
-            {adapters.length > 6 ? (
-              <p className="text-xs text-slate-400">+{adapters.length - 6} more connectivity options</p>
+            {integrationCatalogue.length > 6 ? (
+              <p className="text-xs text-slate-400">+{integrationCatalogue.length - 6} more connectivity options</p>
             ) : null}
             <div className="pt-1">
               {perms.includes("integrations:read") && modules.includes("integrations") ? (

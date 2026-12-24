@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/empty-state";
 export type CompanyProfileDefaults = {
   name: string;
   registrationNumber: string;
+  industry: string;
   country: string;
   province: string;
   city: string;
@@ -35,6 +36,11 @@ export function CompanyProfileForm({ defaults }: { defaults: CompanyProfileDefau
         <div>
           <Label htmlFor="registrationNumber">Registration number</Label>
           <Input id="registrationNumber" name="registrationNumber" defaultValue={defaults.registrationNumber} />
+        </div>
+        <div>
+          <Label htmlFor="industry">Industry</Label>
+          <Input id="industry" name="industry" defaultValue={defaults.industry} placeholder="Security services" />
+          <FieldError>{errors?.industry}</FieldError>
         </div>
         <div>
           <Label htmlFor="contactPerson">Contact person *</Label>

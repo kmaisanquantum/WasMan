@@ -38,7 +38,8 @@ export function RegisterForm() {
         </div>
         <div>
           <Label htmlFor="industry">Industry</Label>
-          <Input id="industry" name="industry" placeholder="Security services" disabled />
+          <Input id="industry" name="industry" placeholder="Security services" />
+          <FieldError>{err(errors, "industry")}</FieldError>
         </div>
         <div>
           <Label htmlFor="country">Country *</Label>

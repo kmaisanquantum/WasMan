@@ -5,17 +5,16 @@ import { companyNotificationWhere } from "@/lib/notifications";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, StatCard } from "@/components/ui/card";
 import { Table, THead, TBody, TR, TH, TD } from "@/components/ui/table";
-import { StatusBadge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { formatDate } from "@/lib/utils";
+import { DemoBadge, StatusBadge } from "@/components/ui/badge";
+import { ComingSoon, EmptyState } from "@/components/ui/empty-state";
 
 export const metadata = { title: "Dashboard — Customer Portal" };
 
 const sections = [
   { href: "/portal/company", label: "My company", description: "Your business profile." },
   { href: "/portal/sites", label: "My sites", description: "Sites assigned to your account." },
-  { href: "/portal/reports", label: "Reports", description: "Reports shared with you." },
-  { href: "/portal/incidents", label: "Shared incidents", description: "Incidents shared with you." },
+  { href: "/portal/reports", label: "Reports", description: "Coming soon." },
+  { href: "/portal/incidents", label: "Shared incidents", description: "Coming soon." },
   { href: "/portal/notifications", label: "Notifications", description: "Messages from your security provider." },
   { href: "/portal/service", label: "Service", description: "Your provider and current plan." },
   { href: "/portal/profile", label: "My details", description: "Manage your contact details." },
@@ -37,45 +36,19 @@ export default async function PortalDashboardPage() {
     where: { ...companyNotificationWhere(scope.companyId, actor.userId), readAt: null },
   });
 
-  const [reportCount, incidentCount, recentIncidents] = await Promise.all([
-    prisma.report.count({
-      where: {
-        companyId: scope.companyId,
-        customerId: { in: scope.customerIds },
-        sharedWithCustomer: true,
-        deletedAt: null,
-      },
-    }),
-    prisma.incident.count({
-      where: {
-        companyId: scope.companyId,
-        customerId: { in: scope.customerIds },
-        sharedWithCustomer: true,
-        deletedAt: null,
-      },
-    }),
-    prisma.incident.findMany({
-      where: {
-        companyId: scope.companyId,
-        customerId: { in: scope.customerIds },
-        sharedWithCustomer: true,
-        deletedAt: null,
-      },
-      include: { site: { select: { name: true } } },
-      orderBy: { occurredAt: "desc" },
-      take: 5,
-    }),
-  ]);
-
   return (
     <>
-      <PageHeader title="Dashboard" description={`Welcome back, ${actor.name}.`} />
+      <PageHeader
+        title="Dashboard"
+        description={`Welcome back, ${actor.name}.`}
+        actions={actor.isDemo ? <DemoBadge /> : null}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="My sites" value={sites.length} hint="Sites assigned to you" />
-        <StatCard label="Shared reports" value={reportCount} hint="Reports available to you" />
-        <StatCard label="Shared incidents" value={incidentCount} hint="Incidents shared with you" />
         <StatCard label="Unread notifications" value={unreadCount} hint="Messages awaiting your attention" />
+        <StatCard label="Reports" value="—" hint="Coming soon" />
+        <StatCard label="Shared incidents" value="—" hint="Coming soon" />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
@@ -139,47 +112,14 @@ export default async function PortalDashboardPage() {
       </div>
 
       <Card className="mt-6">
-        <CardHeader className="flex items-center justify-between">
-          <div>
-            <CardTitle>Recent shared incidents</CardTitle>
-            <CardDescription>The latest incidents your provider has shared with you.</CardDescription>
-          </div>
-          <Link href="/portal/incidents" className="text-sm font-medium text-brand-600 hover:underline">
-            View all
-          </Link>
+        <CardHeader>
+          <CardTitle>Reports and shared incidents</CardTitle>
+          <CardDescription>These customer-facing modules are planned for a later phase.</CardDescription>
         </CardHeader>
-        {recentIncidents.length === 0 ? (
-          <EmptyState title="No shared incidents" description="Incidents shared by your provider will appear here." />
-        ) : (
-          <CardContent className="p-0">
-            <Table>
-              <THead>
-                <TR>
-                  <TH>Incident</TH>
-                  <TH>Site</TH>
-                  <TH>Severity</TH>
-                  <TH>Status</TH>
-                  <TH>Occurred</TH>
-                </TR>
-              </THead>
-              <TBody>
-                {recentIncidents.map((incident) => (
-                  <TR key={incident.id}>
-                    <TD className="font-medium text-slate-900">{incident.title}</TD>
-                    <TD>{incident.site?.name ?? "—"}</TD>
-                    <TD>
-                      <StatusBadge status={incident.severity} />
-                    </TD>
-                    <TD>
-                      <StatusBadge status={incident.status} />
-                    </TD>
-                    <TD className="text-slate-500">{formatDate(incident.occurredAt)}</TD>
-                  </TR>
-                ))}
-              </TBody>
-            </Table>
-          </CardContent>
-        )}
+        <ComingSoon
+          title="Reports and shared incidents are coming soon"
+          description="Your security provider will be able to share reports and incident updates here in a future release."
+        />
       </Card>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

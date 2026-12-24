@@ -87,6 +87,7 @@ export async function registerCompany(_prev: FormState, formData: FormData): Pro
           slug,
           name: data.companyName,
           registrationNumber: data.registrationNumber,
+          industry: data.industry,
           country: data.country,
           province: data.province,
           city: data.city,
