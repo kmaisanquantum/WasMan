@@ -9,6 +9,8 @@ export async function resetDb(): Promise<void> {
   await prisma.$executeRawUnsafe(
     `TRUNCATE TABLE "AuditLog","Notification","CustomerUser","Site","Customer","IntegrationConfiguration","Subscription","CompanyMembership","AuthToken","Company","User" RESTART IDENTITY CASCADE`,
   );
+  // Reference data survives the truncate; restore the platform-level provider switch to its default.
+  await prisma.integration.updateMany({ data: { enabled: true } });
 }
 
 export const TEST_PASSWORD = "Sup3r-Secret-Passphrase!";

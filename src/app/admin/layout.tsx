@@ -19,6 +19,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       ],
     },
     {
+      label: "Integration Management",
+      items: [
+        { href: "/admin/integrations", label: "Integration Providers" },
+        { href: "/admin/integrations/hikvision", label: "Hikvision" },
+        { href: "/admin/integrations/genetec", label: "Genetec" },
+        { href: "/admin/integrations/milestone", label: "Milestone" },
+        { href: "/admin/integrations/axis", label: "Axis" },
+        { href: "/admin/integrations/health", label: "Integration Health" },
+      ],
+    },
+    {
       label: "Governance",
       items: [
         { href: "/admin/audit", label: "Audit log" },

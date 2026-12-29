@@ -20,6 +20,7 @@ import {
 import type { PermissionKey } from "@/lib/permissions";
 import { encryptSecret, generateSecretToken, hashSecret } from "@/modules/integrations/security/credentials";
 import { assertDeviceHostAllowed } from "@/modules/integrations/security/network-policy";
+import { getProviderAccess } from "@/modules/integrations/access";
 import { connectorErrorMessage } from "@/modules/integrations/core/errors";
 import { discoverOnvifDevices, type OnvifDiscoveryResult } from "@/modules/integrations/hikvision/onvif";
 import { isIsapiConnector } from "@/modules/integrations/hikvision/connector";
@@ -59,6 +60,10 @@ async function requireDeviceAccess(permission: PermissionKey): Promise<Actor> {
   if (!can(actor, permission)) throw new ForbiddenError("You do not have permission to perform this action.");
   if (!(await hasModule(actor.companyId!, "integrations"))) {
     throw new ForbiddenError("The integrations module is not included in the current plan.");
+  }
+  const access = await getProviderAccess(actor.companyId!, "hikvision");
+  if (!access.allowed) {
+    throw new ForbiddenError(access.reason ?? "Hikvision access is not available for your organisation.");
   }
   return actor;
 }

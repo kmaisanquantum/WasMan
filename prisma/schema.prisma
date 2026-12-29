@@ -457,6 +457,7 @@ model Integration {
   available    Boolean                    @default(false) // legacy flag: true when a real connector exists
   state        IntegrationProviderState   @default(PLANNED)
   implemented  Boolean                    @default(false)
+  enabled      Boolean                    @default(true) // platform-level switch controlled by the Super Administrator
   capabilities Json?
   configs      IntegrationConfiguration[]
   devices      Device[]

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireTenant } from "@/lib/tenant";
 import { hasModule } from "@/lib/subscription";
+import { getProviderAccess } from "@/modules/integrations/access";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -40,6 +41,20 @@ export default async function HikvisionLayout({ children }: { children: React.Re
                 View plans and subscription →
               </Link>
             </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const access = await getProviderAccess(actor.companyId!, "hikvision");
+  if (!access.allowed) {
+    return (
+      <div>
+        <PageHeader title="Hikvision" />
+        <Card>
+          <CardContent>
+            <EmptyState title="Integration unavailable" description={access.reason} />
           </CardContent>
         </Card>
       </div>

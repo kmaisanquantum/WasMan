@@ -10,7 +10,7 @@ import { useToast } from "./toast";
  * Renders a button that opens a confirmation dialog before invoking a server action.
  * The action always re-checks permissions server-side; this is only a UX safeguard.
  */
-export function ConfirmButton<T extends Record<string, string>>({
+export function ConfirmButton<T extends Record<string, unknown>>({
   label,
   title,
   description,

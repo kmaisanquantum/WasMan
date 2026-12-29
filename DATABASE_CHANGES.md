@@ -3,7 +3,10 @@
 The module is additive. No existing table is renamed, dropped or destructively altered. Existing
 company registration, authentication, customer, site, report, incident and audit data is preserved.
 
-Migration: `prisma/migrations/20261229134213_hikvision_integration/migration.sql`
+Migrations:
+
+- `prisma/migrations/20261229134213_hikvision_integration/migration.sql` — the original Hikvision integration module.
+- `prisma/migrations/20261230120000_admin_integration_management/migration.sql` — the Platform Administrator provider switch (see section 2a).
 
 ## 1. Apply the migration
 
@@ -36,6 +39,31 @@ permissions/role mappings. It does not delete tenant data.
 | `capabilities` | `JSONB NULL` | Declared protocol/feature support |
 
 The legacy `available` flag is retained for compatibility.
+
+## 2a. `Integration.enabled` (migration `20261230120000_admin_integration_management`)
+
+Adds a single additive boolean column:
+
+```sql
+ALTER TABLE "Integration" ADD COLUMN "enabled" BOOLEAN NOT NULL DEFAULT true;
+```
+
+| Column | Type | Purpose |
+| --- | --- | --- |
+| `enabled` | `BOOLEAN NOT NULL DEFAULT true` | Platform-wide on/off switch for a provider, controlled only by the Super Administrator |
+
+`enabled` is distinct from the existing `state`/`implemented` columns:
+
+- `implemented` = a connector is actually shipped for this provider (code fact).
+- `state` = the honest lifecycle label (`AVAILABLE` / `PLANNED`).
+- `enabled` = runtime switch the Super Administrator flips to take an implemented provider offline
+  for every tenant without removing code. Only implemented providers can be toggled; the server
+  action refuses to enable a planned provider.
+
+The default is `true` so existing rows (and the seeded Hikvision row) are unaffected. The company
+workspace gates on this value together with the per-tenant `IntegrationConfiguration.enabled` —
+see `getProviderAccess()` in `src/modules/integrations/access.ts`. No other column or table is
+touched by this migration. `tests/db.ts` resets `enabled` back to `true` between tests.
 
 ### `IntegrationConfiguration`
 
@@ -218,7 +246,7 @@ DROP TABLE "DeviceCredential";
 DROP TABLE "Device";
 ALTER TABLE "AuditLog" DROP COLUMN "deviceId";
 ALTER TABLE "IntegrationConfiguration" DROP COLUMN "keyVersion", DROP COLUMN "encryptedSettings", DROP COLUMN "enabled";
-ALTER TABLE "Integration" DROP COLUMN "capabilities", DROP COLUMN "implemented", DROP COLUMN "state";
+ALTER TABLE "Integration" DROP COLUMN "enabled", DROP COLUMN "capabilities", DROP COLUMN "implemented", DROP COLUMN "state";
 DROP TYPE "SecurityEventStatus";
 DROP TYPE "SecurityEventSeverity";
 DROP TYPE "SecurityEventCategory";
