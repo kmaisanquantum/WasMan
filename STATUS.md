@@ -12,7 +12,7 @@ this branch after the completion work.
 | 4 | Platform admin area | DONE | DONE | Company lifecycle with confirm dialogs, plan editor, users list, filterable/paginated audit log, announcements, platform settings. Actions are guarded by `requirePlatformAdmin`. |
 | 5 | Company workspace | DONE | DONE | Dashboard, profile/logo, users, customers + portal users, sites + MapLibre/OSM, subscription/history/limits, integrations, notifications, settings, company audit log. All reads use `scoped(actor)`. |
 | 6 | Customer portal | PARTIAL | DONE | Sites, notifications, service info and own-contact editing existed. Reports and shared incidents previously rendered live data; they now render the required **Coming soon** empty state. |
-| 7 | Integration adapter interface, registry and stubs | PARTIAL | DONE | Interface and stubs existed. The directory, dashboard and docs used the static capability list while the database had its own rows. They now all read the `Integration` table through one catalogue helper; every adapter reports `NOT_CONFIGURED` and the UI badge is the short **Planned** badge. |
+| 7 | Integration adapter interface, registry and stubs | PARTIAL | DONE | Interface and stubs existed. The directory, dashboard and docs used the static capability list while the database had its own rows. They now all read the `Integration` table through one catalogue helper. Catalogue stubs still report `NOT_CONFIGURED`; the Hikvision device connector was added separately and reports real device status. |
 | 8 | Secure uploads | DONE | DONE | PNG/JPEG/WebP only, 2 MB cap, magic-byte check, UUID filenames under `UPLOAD_DIR`, authenticated `/api/files/[...path]`. File access is additionally restricted to the actor's company (platform admins may read any logo). |
 | 9 | Responsive UI, empty states, skeletons, toasts, form errors | DONE | DONE | Mobile sidebar, responsive grids, horizontally scrollable tables, root `loading.tsx` skeleton, `ToastProvider`, `ComingSoon`/`EmptyState`, and field-level errors. |
 
@@ -27,16 +27,18 @@ this branch after the completion work.
 | Audit every create/update/status/login/approval | DONE | `recordAudit` is called by auth, registration, admin, workspace and portal mutations. |
 | Audit append-only | DONE | Database trigger + append-only helper; no app update/delete paths. |
 | No default passwords, no payment gateway, no secrets in repo | DONE | Demo seed generates a random password; admin creation requires `FIRST_ADMIN_*`; no gateway or committed secrets. |
-| Integrations never show Connected | DONE | All stubs return `NOT_CONFIGURED`; UI renders **Planned** / **Not configured** only. |
+| Connectivity stubs never show Connected | DONE | Legacy stubs return `NOT_CONFIGURED` and render **Planned**. The Hikvision connector is a real provider and reports actual device status; planned manufacturers remain **Soon/Planned**. |
 | Unfinished work labelled Coming soon / no dead buttons | DONE | Portal reports/incidents and notification preferences are Coming soon. Integration placeholders are Planned. |
 | Demo records carry DEMO badge | DONE | Demo companies, customers, sites, reports, incidents and demo users are badged. |
 | Remaining SentriX text renamed | DONE | Only historical migration WHERE clauses reference the old name; no user-facing text remains. |
 
 ## Test and build status
 
-- `npm test` — 12 files, 46 tests passing after the completion work.
+- `npm test` — 15 files, 101 tests passing after the Hikvision integration work (46 pre-existing plus 55 Hikvision tests).
 - `npm run lint` — no warnings or errors.
 - `npm run build` — production build succeeds.
 
 The completion branch adds coverage for the industry field, no-plan limits, upload tenant
-isolation and the integration catalogue.
+isolation and the integration catalogue. The Hikvision branch adds connector, device registration,
+event, health, credential-encryption, SSRF, RBAC and tenant-isolation tests. Physical hardware
+validation is still required; see `TESTING_REPORT.md`.

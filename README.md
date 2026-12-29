@@ -37,10 +37,16 @@ security companies, their customers and sites across land, maritime and aerial o
   notifications, service info, company profile and editing your own contact details only. Customers
   only ever see records explicitly shared with their own customer account.
 - **Integration adapters** (`src/modules/integrations`): an `IntegrationAdapter` interface
-  (`testConnection`, `getStatus`) plus a registry and 13 stubs covering GPS/GNSS, maritime/AIS,
-  coastal surveillance, CCTV/IP cameras, remote video, sensors/alarms/access control, drones,
+  (`testConnection`, `getStatus`) plus a registry and 13 connectivity stubs covering GPS/GNSS,
+  maritime/AIS, coastal surveillance, remote video, sensors/alarms/access control, drones,
   geofencing, real-time alerting, incident management, centralised dashboard access, guard/patrol and
-  external APIs. Placeholders only — they never report as "Connected".
+  external APIs. Connectivity stubs never report as "Connected".
+- **Hikvision integration** (`/app/integrations/hikvision`): tenant-scoped cameras, NVRs, DVRs and
+  access controllers over ISAPI or ONVIF; encrypted device credentials; SSRF/private-network policy;
+  channel discovery; health monitoring with configurable polling; normalised security events with
+  acknowledgement and audit; snapshot, PTZ and gateway-based live/playback HLS. A clearly labelled
+  simulation mode supports demos without hardware. OpenAPI is gated on Hikvision partner credentials
+  and SDK integration is not included. See `HIKVISION_INTEGRATION.md`.
 - **Secure logo upload**: PNG / JPEG / WebP only, 2 MB limit, magic-byte check, random UUID
   filenames under `UPLOAD_DIR`, served through an authenticated route handler
   (`/api/files/[...path]`).
@@ -50,18 +56,19 @@ security companies, their customers and sites across land, maritime and aerial o
 
 ### Coming soon (labelled in the UI)
 
-Device and system integrations for GPS/GNSS, maritime/AIS, coastal surveillance, CCTV/IP cameras,
-remote video, sensors/alarms/access control, drones, geofencing, real-time alerting, incident
-management and centralised dashboard access. In-app notification preferences and subscription
-self-service upgrades are also future work. No payment gateway is included. There are no dead
-buttons — anything not implemented is labelled "Planned".
+Manufacturer connectors for Genetec, Milestone, Axis and other vendors, plus device and system
+integrations for GPS/GNSS, maritime/AIS, coastal surveillance, remote video, sensors/alarms/access
+control, drones, geofencing, real-time alerting, incident management and centralised dashboard
+access. In-app notification preferences and subscription self-service upgrades are also future work.
+No payment gateway is included. There are no dead buttons — anything not implemented is labelled
+"Planned" or "Coming soon".
 Reports, incidents and the integration directory are gated by the modules included in a company's
 active plan.
 
 ## Tech stack
 
 Next.js 14 · TypeScript (strict) · Tailwind CSS · Prisma 5 · PostgreSQL 16 · Auth.js v5 ·
-zod · bcryptjs · nodemailer · MapLibre GL · Vitest. A small shadcn-style component kit is included
+zod · bcryptjs · nodemailer · MapLibre GL · Hikvision ISAPI/ONVIF · MediaMTX (HLS gateway) · Vitest. A small shadcn-style component kit is included
 in `src/components/ui` (button, input, dialog, table, toast, badge, skeleton, …).
 
 ## Local setup
@@ -88,8 +95,21 @@ TEST_DATABASE_URL="postgresql://user:pass@127.0.0.1:5432/wasman_test?schema=publ
 Coverage: registration, login / lockout, company approval, the invitation + password-reset flow,
 role permissions vs protected actions, customer & site CRUD, subscription limits, report and incident
 creation + customer sharing, plan module gating, customer-portal isolation, audit-log append-only
-(UPDATE/DELETE fail) and **tenant isolation** (Company A can never read or mutate Company B's
-customer, site, user, notification, report or incident through any action or route).
+(UPDATE/DELETE fail), **tenant isolation** (Company A can never read or mutate Company B's
+customer, site, user, notification, report or incident through any action or route) and the
+**Hikvision module** (connector behaviour, credential encryption, SSRF policy, device registration,
+event ingestion, health monitoring and cross-tenant device/event access). Hardware-dependent
+behaviour is listed in `TESTING_REPORT.md`.
+
+## Hikvision integration documentation
+
+- `HIKVISION_INTEGRATION.md` — features, connector methods, security model and limitations
+- `API_DOCUMENTATION.md` — HTTP endpoints, server actions, event push and scheduler
+- `DATABASE_CHANGES.md` — migration, tables, indexes, tenant isolation and rollback
+- `DEPLOYMENT_GUIDE.md` — environment variables, MediaMTX, Coolify, backups and rollback
+- `TESTING_REPORT.md` — automated, manual and hardware-validation status
+- `FUTURE_VENDOR_INTEGRATIONS.md` — adding Genetec, Milestone, Axis and other connectors
+- `docs/TECHNICAL_ASSESSMENT.md` — Stage 1 assessment of the existing platform
 
 ## Audit-log immutability
 
@@ -148,9 +168,15 @@ Wait for it to propagate before enabling HTTPS in Coolify.
 | `SMTP_USER` | SMTP username |
 | `SMTP_PASS` | SMTP password |
 | `MAIL_FROM` | e.g. `WasMan <no-reply@wasman.dspng.tech>` |
+| `DEVICE_CREDENTIALS_KEY` | `openssl rand -base64 32` — required before saving real device credentials |
+| `HIKVISION_ALLOW_PRIVATE_NETWORKS` | `true` when devices are on a private LAN (normal for cameras) |
+| `HIKVISION_MEDIA_GATEWAY_API_URL` | MediaMTX API, e.g. `http://mediamtx:9997` (live video only) |
+| `HIKVISION_MEDIA_GATEWAY_HLS_URL` | MediaMTX HLS, e.g. `http://mediamtx:8888` (live video only) |
+| `SCHEDULER_SECRET` | `openssl rand -base64 32` — protects the health-monitor scheduler endpoint |
 
 If the SMTP variables are omitted, outgoing email is logged to the container console instead of
-being sent — useful while staging.
+being sent — useful while staging. The full Hikvision variable list, migration steps, MediaMTX
+deployment, backup and rollback instructions are in `DEPLOYMENT_GUIDE.md`.
 
 ### 6. Persistent storage for uploads
 

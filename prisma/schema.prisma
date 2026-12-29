@@ -52,6 +52,75 @@ enum IntegrationStatus {
   ERROR
 }
 
+// true = shipped connector, false = documented placeholder (never shown as connected)
+enum IntegrationProviderState {
+  AVAILABLE
+  PLANNED
+}
+
+enum ConnectionMethod {
+  ISAPI
+  ONVIF
+  OPENAPI
+  SDK
+  DEMO
+}
+
+enum DeviceCategory {
+  IP_CAMERA
+  NVR
+  DVR
+  ACCESS_CONTROL
+}
+
+enum DeviceStatus {
+  UNKNOWN
+  ONLINE
+  WARNING
+  OFFLINE
+  DISABLED
+}
+
+enum DeviceChannelStatus {
+  UNKNOWN
+  ONLINE
+  OFFLINE
+}
+
+enum HealthStatus {
+  HEALTHY
+  WARNING
+  OFFLINE
+  UNKNOWN
+}
+
+enum SecurityEventCategory {
+  MOTION
+  VIDEO_LOSS
+  TAMPERING
+  INTRUSION
+  LINE_CROSSING
+  FIELD_DETECTION
+  ACCESS_CONTROL
+  SYSTEM
+  OTHER
+}
+
+enum SecurityEventSeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum SecurityEventStatus {
+  NEW
+  ACKNOWLEDGED
+  RESOLVED
+  DISMISSED
+}
+
 enum NotificationAudience {
   PLATFORM
   COMPANY
@@ -114,6 +183,8 @@ model User {
   customerUsers   CustomerUser[]
   tokens          AuthToken[]
   auditLogs       AuditLog[]
+  acknowledgedEvents SecurityEvent[]        @relation("EventAcknowledgedBy")
+  eventAcknowledgements EventAcknowledgement[]
 }
 
 // Invitation + password-reset tokens (store only the SHA-256 hash).
@@ -161,6 +232,13 @@ model Company {
   notifications      Notification[]
   auditLogs          AuditLog[]
   integrationConfigs IntegrationConfiguration[]
+  devices            Device[]
+  deviceGroups       DeviceGroup[]
+  deviceChannels     DeviceChannel[]
+  deviceCredentials  DeviceCredential[]
+  deviceHealthRecords DeviceHealthRecord[]
+  securityEvents     SecurityEvent[]
+  eventAcknowledgements EventAcknowledgement[]
 
   @@index([status])
 }
@@ -243,6 +321,8 @@ model Site {
   company       Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
   customer      Customer   @relation(fields: [customerId], references: [id])
   incidents     Incident[]
+  devices       Device[]
+  securityEvents SecurityEvent[]
 
   @@unique([companyId, reference])
   @@index([companyId, customerId])
@@ -345,6 +425,7 @@ model AuditLog {
   id         String   @id @default(uuid())
   userId     String?
   companyId  String?
+  deviceId   String? // set for integration/device activity; no FK so audit survives device removal
   action     String
   entityType String?
   entityId   String?
@@ -356,6 +437,7 @@ model AuditLog {
 
   @@index([companyId, createdAt])
   @@index([userId])
+  @@index([deviceId, createdAt])
 }
 
 // Simple key/value store for platform-wide settings edited in /admin/settings.
@@ -366,27 +448,216 @@ model PlatformSetting {
 }
 
 model Integration {
-  id          String                     @id @default(uuid())
-  key         String                     @unique // connectivity adapter key
-  name        String
-  category    String
-  description String
-  docsUrl     String?
-  available   Boolean                    @default(false) // false = placeholder, not implemented
-  configs     IntegrationConfiguration[]
+  id           String                     @id @default(uuid())
+  key          String                     @unique // connectivity adapter key
+  name         String
+  category     String
+  description  String
+  docsUrl      String?
+  available    Boolean                    @default(false) // legacy flag: true when a real connector exists
+  state        IntegrationProviderState   @default(PLANNED)
+  implemented  Boolean                    @default(false)
+  capabilities Json?
+  configs      IntegrationConfiguration[]
+  devices      Device[]
 }
 
 model IntegrationConfiguration {
-  id            String            @id @default(uuid())
-  companyId     String
-  integrationId String
-  status        IntegrationStatus @default(NOT_CONFIGURED)
-  settings      Json? // secrets must be encrypted before storage in later phases
-  lastCheckedAt DateTime?
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
-  company       Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  integration   Integration       @relation(fields: [integrationId], references: [id])
+  id                String            @id @default(uuid())
+  companyId         String
+  integrationId     String
+  enabled           Boolean           @default(false)
+  status            IntegrationStatus @default(NOT_CONFIGURED)
+  settings          Json? // non-secret settings only
+  encryptedSettings String? // AES-256-GCM envelope for provider-level secrets
+  keyVersion        Int               @default(1)
+  lastCheckedAt     DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  company           Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  integration       Integration       @relation(fields: [integrationId], references: [id])
 
   @@unique([companyId, integrationId])
+  @@index([companyId])
+}
+
+// ------------------------------------------------------------------ Devices
+
+model Device {
+  id                    String               @id @default(uuid())
+  companyId             String
+  integrationId         String
+  siteId                String?
+  name                  String
+  manufacturer          String               @default("Hikvision")
+  model                 String?
+  host                  String
+  port                  Int
+  connectionMethod      ConnectionMethod
+  category              DeviceCategory
+  description           String?
+  status                DeviceStatus         @default(UNKNOWN)
+  statusMessage         String?
+  firmwareVersion       String?
+  serialNumber          String?
+  hardwareType          String?
+  channelCount          Int                  @default(0)
+  ptzSupported          Boolean              @default(false)
+  isDemo                Boolean              @default(false)
+  pollingIntervalSeconds Int                 @default(300)
+  timeoutMs             Int                  @default(8000)
+  maxRetries            Int                  @default(1)
+  useTls                Boolean              @default(true)
+  verifyTls             Boolean              @default(true)
+  eventTokenHash        String?              @unique
+  lastSeenAt            DateTime?
+  lastSyncedAt          DateTime?
+  lastHealthCheckAt     DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  deletedAt             DateTime?
+  company               Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  integration           Integration          @relation(fields: [integrationId], references: [id])
+  site                  Site?                @relation(fields: [siteId], references: [id])
+  credential            DeviceCredential?
+  channels              DeviceChannel[]
+  healthRecords         DeviceHealthRecord[]
+  events                SecurityEvent[]
+  groupMembers          DeviceGroupMember[]
+
+  @@index([companyId, status])
+  @@index([companyId, integrationId])
+  @@index([companyId, lastSeenAt])
+  @@index([siteId])
+}
+
+model DeviceCredential {
+  id               String   @id @default(uuid())
+  companyId        String
+  deviceId         String   @unique
+  ciphertext       String // AES-256-GCM envelope containing username + password
+  iv               String
+  authTag          String
+  keyVersion       Int      @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  company          Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  device           Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+}
+
+model DeviceChannel {
+  id            String              @id @default(uuid())
+  companyId     String
+  deviceId      String
+  channelId     Int
+  streamId      String? // provider stream id (e.g. ISAPI 101, ONVIF profile token)
+  name          String
+  source        String? // physical channel on an NVR/DVR
+  status        DeviceChannelStatus @default(UNKNOWN)
+  resolution    String?
+  ptzSupported  Boolean             @default(false)
+  enabled       Boolean             @default(true)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  company       Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  device        Device              @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  events        SecurityEvent[]
+
+  @@unique([deviceId, channelId])
+  @@index([companyId, status])
+  @@index([deviceId])
+}
+
+model DeviceGroup {
+  id          String              @id @default(uuid())
+  companyId   String
+  name        String
+  description String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  company     Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  members     DeviceGroupMember[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+}
+
+model DeviceGroupMember {
+  groupId  String
+  deviceId String
+  group    DeviceGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  device   Device      @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, deviceId])
+  @@index([deviceId])
+}
+
+model DeviceHealthRecord {
+  id            String       @id @default(uuid())
+  companyId     String
+  deviceId      String
+  status        HealthStatus
+  latencyMs     Int?
+  message       String?
+  channelCount  Int?
+  checkedAt     DateTime     @default(now())
+  company       Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  device        Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, checkedAt])
+  @@index([companyId, checkedAt])
+}
+
+model SecurityEvent {
+  id              String                @id @default(uuid())
+  companyId       String
+  deviceId        String
+  channelId       String?
+  siteId          String?
+  category        SecurityEventCategory
+  eventType       String
+  severity        SecurityEventSeverity @default(MEDIUM)
+  status          SecurityEventStatus   @default(NEW)
+  title           String
+  description     String?
+  occurredAt      DateTime
+  receivedAt      DateTime              @default(now())
+  externalEventId String?
+  raw             Json?
+  operatorNote    String?
+  acknowledgedAt  DateTime?
+  acknowledgedById String?
+  resolvedAt      DateTime?
+  isDemo          Boolean               @default(false)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  company         Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  device          Device                @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  channel         DeviceChannel?        @relation(fields: [channelId], references: [id])
+  site            Site?                 @relation(fields: [siteId], references: [id])
+  acknowledgedBy  User?                 @relation("EventAcknowledgedBy", fields: [acknowledgedById], references: [id])
+  acknowledgements EventAcknowledgement[]
+
+  @@unique([deviceId, externalEventId])
+  @@index([companyId, occurredAt])
+  @@index([companyId, status])
+  @@index([deviceId, occurredAt])
+  @@index([severity])
+}
+
+model EventAcknowledgement {
+  id        String        @id @default(uuid())
+  companyId String
+  eventId   String
+  userId    String
+  note      String?
+  createdAt DateTime      @default(now())
+  company   Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  event     SecurityEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
+  @@index([companyId])
 }

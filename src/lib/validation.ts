@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 import { z } from "zod";
 
 // Shared, reusable field rules.
@@ -215,3 +217,81 @@ export const subscriptionChangeSchema = z.object({
     .optional()
     .transform((v) => (v ? v : undefined)) as unknown as z.ZodType<string | undefined>,
 });
+
+/* ------------------------------------------------------------------ Hikvision / devices */
+
+export const CONNECTION_METHODS = ["ISAPI", "ONVIF", "OPENAPI", "SDK", "DEMO"] as const;
+export const DEVICE_CATEGORIES = ["IP_CAMERA", "NVR", "DVR", "ACCESS_CONTROL"] as const;
+
+// Hostnames, IPv4 and IPv6 literals only. No scheme, path, credentials or port (the port is a field).
+export function isHostFormatValid(host: string): boolean {
+  if (isIP(host) !== 0) return true;
+  if (!host || host.length > 253) return false;
+  if (!/^[a-zA-Z0-9.-]+$/.test(host)) return false;
+  const labels = host.split(".");
+  return labels.every((label) => label.length > 0 && label.length <= 63 && !label.startsWith("-") && !label.endsWith("-"));
+}
+
+const hostSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter the device IP address or hostname.")
+  .max(253)
+  .refine(isHostFormatValid, "Enter a valid IP address or hostname without http://, a path or credentials.");
+
+const checkboxDefault = (defaultValue: boolean) =>
+  z
+    .union([z.literal("true"), z.literal("false"), z.literal("on"), z.literal(""), z.boolean(), z.undefined()])
+    .transform((value) => (value === undefined || value === "" ? defaultValue : value === true || value === "true" || value === "on"));
+
+export const deviceSchema = z.object({
+  name: z.string().trim().min(2, "Device name is required.").max(120),
+  manufacturer: z.string().trim().min(2).max(80).default("Hikvision"),
+  model: optionalText(120),
+  host: hostSchema,
+  port: z.coerce.number().int().min(1, "Port must be between 1 and 65535.").max(65535, "Port must be between 1 and 65535."),
+  connectionMethod: z.enum(CONNECTION_METHODS),
+  category: z.enum(DEVICE_CATEGORIES),
+  siteId: z
+    .union([z.string().uuid(), z.literal("")])
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+  username: optionalText(120),
+  password: z.string().max(200).optional(),
+  description: optionalText(500),
+  pollingIntervalSeconds: z.coerce.number().int().min(60, "Poll at most once per minute.").max(86400).default(300),
+  timeoutMs: z.coerce.number().int().min(1000).max(30000).default(8000),
+  maxRetries: z.coerce.number().int().min(0).max(3).default(1),
+  useTls: checkboxDefault(true),
+  verifyTls: checkboxDefault(true),
+});
+
+export const deviceTestSchema = deviceSchema.extend({
+  name: z.string().trim().max(120).optional(),
+});
+
+export const ptzSchema = z.object({
+  deviceId: z.string().uuid(),
+  channelId: z.coerce.number().int().min(1).max(9999),
+  action: z.enum(["LEFT", "RIGHT", "UP", "DOWN", "ZOOM_IN", "ZOOM_OUT", "STOP"]),
+  speed: z.coerce.number().int().min(1).max(8).default(4),
+});
+
+export const eventAcknowledgementSchema = z.object({
+  eventId: z.string().uuid(),
+  status: z.enum(["ACKNOWLEDGED", "RESOLVED", "DISMISSED"]),
+  note: optionalText(1000),
+});
+
+export const deviceGroupSchema = z.object({
+  name: z.string().trim().min(2, "Group name is required.").max(80),
+  description: optionalText(200),
+});
+
+export const streamSessionSchema = z.object({
+  deviceId: z.string().uuid(),
+  channelId: z.coerce.number().int().min(1).max(9999),
+});
+
+export const deviceIdSchema = z.object({ deviceId: z.string().uuid() });
+

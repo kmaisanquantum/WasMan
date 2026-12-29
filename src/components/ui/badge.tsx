@@ -59,6 +59,15 @@ export function StatusBadge({ status }: { status: string }) {
     MEDIUM: "blue",
     HIGH: "amber",
     CRITICAL: "red",
+    ONLINE: "green",
+    OFFLINE: "red",
+    WARNING: "amber",
+    UNKNOWN: "slate",
+    DISABLED: "slate",
+    HEALTHY: "green",
+    NEW: "amber",
+    ACKNOWLEDGED: "blue",
+    DISMISSED: "slate",
   };
   return <Badge tone={map[status] ?? "default"}>{status.replace(/_/g, " ")}</Badge>;
 }

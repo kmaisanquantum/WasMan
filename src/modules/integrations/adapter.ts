@@ -1,5 +1,6 @@
-// Integration adapter pattern. Phase 1 ships stubs only: every adapter reports NOT_CONFIGURED
-// and nothing may ever be shown as "Connected". Real adapters land in later phases.
+// Catalogue-level adapter interface for connectivity options. It is separate from the device
+// connector interface in ./core/types.ts, which Hikvision implements. Catalogue entries without a
+// real connector use the stubs in ./stubs.ts and can never report CONNECTED.
 
 export type IntegrationConnectionStatus = "NOT_CONFIGURED" | "CONFIGURED" | "CONNECTED" | "ERROR";
 

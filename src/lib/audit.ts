@@ -5,6 +5,7 @@ import { prisma } from "./prisma";
 export type AuditInput = {
   userId?: string | null;
   companyId?: string | null;
+  deviceId?: string | null;
   action: string;
   entityType?: string | null;
   entityId?: string | null;
@@ -29,6 +30,7 @@ export async function recordAudit(input: AuditInput): Promise<void> {
       data: {
         userId: input.userId ?? null,
         companyId: input.companyId ?? null,
+        deviceId: input.deviceId ?? null,
         action: input.action,
         entityType: input.entityType ?? null,
         entityId: input.entityId ?? null,

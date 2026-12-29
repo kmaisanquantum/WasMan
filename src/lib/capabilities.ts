@@ -199,6 +199,48 @@ export const CONNECTIVITY_OPTIONS: ConnectivityOption[] = [
   },
 ];
 
+// Manufacturer providers shown under the INTEGRATIONS navigation group. Only Hikvision is
+// implemented; the rest are explicit placeholders and must never be presented as connected.
+export const MANUFACTURER_PROVIDERS = [
+  {
+    key: "hikvision",
+    name: "Hikvision",
+    description:
+      "Connect Hikvision IP cameras, NVRs, DVRs and supported access control through ISAPI and ONVIF, with device health, events and authenticated live streaming.",
+    docsUrl: "/docs/integrations#hikvision",
+    implemented: true,
+    capabilities: { isapi: true, onvif: true, openapi: "requires-partner-credentials", sdk: "not-integrated", events: true, ptz: "isapi" },
+  },
+  {
+    key: "genetec",
+    name: "Genetec",
+    description: "Genetec Security Center and Synergis integration. Planned; no connector is implemented.",
+    docsUrl: "/docs/integrations#genetec",
+    implemented: false,
+  },
+  {
+    key: "milestone",
+    name: "Milestone",
+    description: "Milestone XProtect integration. Planned; no connector is implemented.",
+    docsUrl: "/docs/integrations#milestone",
+    implemented: false,
+  },
+  {
+    key: "axis",
+    name: "Axis",
+    description: "Axis camera and access control integration. Planned; no connector is implemented.",
+    docsUrl: "/docs/integrations#axis",
+    implemented: false,
+  },
+  {
+    key: "other-integrations",
+    name: "Other integrations",
+    description: "Other manufacturers and systems. Planned; vendor support is assessed per deployment.",
+    docsUrl: "/docs/integrations",
+    implemented: false,
+  },
+] as const;
+
 export const INDUSTRIES = [
   "Private security companies",
   "Corporate security departments",

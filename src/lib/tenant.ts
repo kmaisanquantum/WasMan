@@ -199,6 +199,28 @@ export function scoped(actor: Actor) {
       if (!notification) throw new ForbiddenError("Notification not found.");
       return notification;
     },
+    // Integration resources. Ownership is asserted before any device operation.
+    async device(deviceId: string) {
+      const device = await prisma.device.findFirst({
+        where: { id: deviceId, companyId, deletedAt: null },
+        include: { integration: true, site: true, channels: true, credential: true },
+      });
+      if (!device) throw new ForbiddenError("Device not found.");
+      return device;
+    },
+    async deviceGroup(groupId: string) {
+      const group = await prisma.deviceGroup.findFirst({ where: { id: groupId, companyId } });
+      if (!group) throw new ForbiddenError("Device group not found.");
+      return group;
+    },
+    async securityEvent(eventId: string) {
+      const event = await prisma.securityEvent.findFirst({
+        where: { id: eventId, companyId },
+        include: { device: true },
+      });
+      if (!event) throw new ForbiddenError("Event not found.");
+      return event;
+    },
 
     // Convenience listers (always tenant-scoped).
     customers(extra: Record<string, unknown> = {}) {

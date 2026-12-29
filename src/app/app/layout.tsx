@@ -37,11 +37,24 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
       ],
     },
     {
+      label: "Integrations",
+      items:
+        modules.includes("integrations") && (perms.includes("devices:read") || perms.includes("integrations:read"))
+          ? [
+              { href: "/app/integrations/hikvision", label: "Hikvision" },
+              { href: "/app/integrations/genetec", label: "Genetec", soon: true },
+              { href: "/app/integrations/milestone", label: "Milestone", soon: true },
+              { href: "/app/integrations/axis", label: "Axis", soon: true },
+              { href: "/app/integrations/other-integrations", label: "Other integrations", soon: true },
+            ]
+          : [],
+    },
+    {
       label: "Administration",
       items: [
         ...(perms.includes("users:read") ? [{ href: "/app/users", label: "Users" }] : []),
         ...(perms.includes("integrations:read") && modules.includes("integrations")
-          ? [{ href: "/app/integrations", label: "Integrations" }]
+          ? [{ href: "/app/integrations", label: "Integration directory" }]
           : []),
       ],
     },

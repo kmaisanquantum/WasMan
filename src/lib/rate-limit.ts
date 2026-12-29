@@ -39,3 +39,10 @@ export class RateLimiter {
 export const loginLimiter = new RateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
 export const registerLimiter = new RateLimiter({ windowMs: 60 * 60 * 1000, max: 5 });
 export const forgotPasswordLimiter = new RateLimiter({ windowMs: 60 * 60 * 1000, max: 5 });
+
+// Device operations. Keyed by tenant user so one operator cannot exhaust a device.
+export const deviceTestLimiter = new RateLimiter({ windowMs: 60 * 1000, max: 20 });
+export const deviceSyncLimiter = new RateLimiter({ windowMs: 60 * 1000, max: 10 });
+export const ptzLimiter = new RateLimiter({ windowMs: 60 * 1000, max: 240 });
+export const streamSessionLimiter = new RateLimiter({ windowMs: 60 * 1000, max: 60 });
+export const eventIngestLimiter = new RateLimiter({ windowMs: 60 * 1000, max: 300 });
