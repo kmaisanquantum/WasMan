@@ -13,6 +13,8 @@ import {
 import { getIntegrationCatalogue } from "@/modules/integrations";
 import { EmptyState } from "@/components/ui/empty-state";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Platform capabilities — WasMan" };
 
 export default async function CapabilitiesPage() {
